@@ -434,13 +434,13 @@
       <div id="admin-login" class="card" style="max-width:440px;margin:20px auto;">
         <h2 class="section-title" style="margin-top:0;">دخول لوحة تحكم المديرة</h2>
         <div class="field">
-          <label>رقم الهاتف</label>
-          <input id="adm-phone" type="tel" autocomplete="off" />
+          <label>البريد الإلكتروني الإداري</label>
+          <input id="adm-email" type="email" placeholder="tamyyounis2004@gmail.com" autocomplete="username" />
         </div>
         <div class="field">
           <label>كلمة المرور السرية</label>
           <div class="password-wrap">
-            <input id="adm-pass" type="password" autocomplete="new-password" />
+            <input id="adm-pass" type="password" autocomplete="current-password" />
             <button class="eye-btn" type="button" onclick="togglePass()">إظهار</button>
           </div>
         </div>
@@ -474,6 +474,14 @@
         </div>
 
         <div class="card" style="margin-bottom:16px;">
+          <h3 class="section-title" style="margin-top:0;">إدارة الطلبات</h3>
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>الزبون</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+            <tbody id="adm-orders"></tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
           <h3 class="section-title" style="margin-top:0;">إدارة المحلات</h3>
           <table>
             <thead><tr><th>المحل</th><th>القسم</th><th>الحالة</th><th>إجراء</th></tr></thead>
@@ -494,7 +502,42 @@
 
   <div id="toast" class="toast"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // === ضعي مفاتيح firebaseConfig من Project settings هنا ===
+    const firebaseConfig = {
+      apiKey: "PUT_API_KEY_HERE",
+      authDomain: "alabyari-delivery.firebaseapp.com",
+      projectId: "alabyari-delivery",
+      storageBucket: "alabyari-delivery.appspot.com",
+      messagingSenderId: "PUT_SENDER_ID_HERE",
+      appId: "PUT_APP_ID_HERE"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
     const CATEGORIES = [
       'الكل',
       'المطاعم والوجبات',
@@ -505,63 +548,35 @@
       'المحلات التجارية'
     ];
 
-    const DEFAULT_STATE = {
-      adminPhone: '0946847127',
-      adminPass: '091106051413112004',
+    let state = {
       commissionRate: 15,
       deliveryFee: 5,
       selectedCategory: 'الكل',
-      stores: [
-        {
-          id: 1,
-          name: 'مطعم ساحة الأبياري',
-          category: 'المطاعم والوجبات',
-          phone: '0910000001',
-          address: 'وسط الأبياري',
-          approved: true,
-          products: [
-            { id: 101, name: 'وجبة برجر دبل', price: 22 },
-            { id: 102, name: 'بيتزا وسط', price: 28 }
-          ]
-        },
-        {
-          id: 2,
-          name: 'صيدلية الشفاء',
-          category: 'الصيدليات',
-          phone: '0910000002',
-          address: 'شارع المستشفى',
-          approved: true,
-          products: [
-            { id: 201, name: 'فيتامين سي', price: 16 },
-            { id: 202, name: 'معقم طبي', price: 10 }
-          ]
-        }
-      ],
-      couriers: [
-        { id: 1, name: 'سالم المنصوري', phone: '0920000001', vehicle: 'سيارة', approved: true }
-      ],
+      stores: [],
+      couriers: [],
       orders: []
     };
-
-    const STORAGE_KEY = 'alabyari_state_v1';
-    let state = loadState();
     let cart = [];
     let generatedOtp = '';
     let adminAuthed = false;
     let map, customerMarker;
+    let unsubOrders = null;
+    let unsubCouriers = null;
 
-    function loadState() {
+    const LOCAL_ORDERS_KEY = 'alabyari_my_orders';
+
+    function getMyOrders() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        return JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || '[]');
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return [];
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveMyOrder(order) {
+      const list = getMyOrders();
+      list.unshift(order);
+      localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(list.slice(0, 20)));
     }
 
     function toast(msg) {
@@ -571,7 +586,7 @@
       setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    function switchView(view) {
+    window.switchView = function(view) {
       document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('view-' + view).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -579,7 +594,7 @@
       });
       if (view === 'customer') initMap();
       if (view === 'admin') renderAdmin();
-    }
+    };
 
     function initMap() {
       setTimeout(() => {
@@ -619,12 +634,11 @@
       `).join('');
     }
 
-    function selectCategory(cat) {
+    window.selectCategory = function(cat) {
       state.selectedCategory = cat;
-      saveState();
       renderCategories();
       renderStores();
-    }
+    };
 
     function renderStores() {
       const approved = state.stores.filter(s => s.approved);
@@ -633,7 +647,7 @@
         : approved.filter(s => s.category === state.selectedCategory);
 
       document.getElementById('stat-stores').textContent = approved.length;
-      document.getElementById('stat-orders').textContent = state.orders.length;
+      document.getElementById('stat-orders').textContent = state.orders.length || getMyOrders().length;
       document.getElementById('stat-fee').textContent = state.deliveryFee + ' د.ل';
 
       const list = document.getElementById('stores-list');
@@ -652,23 +666,23 @@
                 <strong>${p.name}</strong>
                 <div class="meta" style="margin:0;">${p.price} د.ل</div>
               </div>
-              <button class="btn btn-primary" onclick="addToCart(${store.id}, ${p.id})">إضافة</button>
+              <button class="btn btn-primary" onclick="addToCart('${store.id}', '${p.id}')">إضافة</button>
             </div>
           `).join('')}
         </div>
       `).join('');
     }
 
-    function addToCart(storeId, productId) {
-      const store = state.stores.find(s => s.id === storeId);
-      const prod = store?.products?.find(p => p.id === productId);
+    window.addToCart = function(storeId, productId) {
+      const store = state.stores.find(s => String(s.id) === String(storeId));
+      const prod = store?.products?.find(p => String(p.id) === String(productId));
       if (!prod) return;
-      const existing = cart.find(i => i.id === prod.id);
+      const existing = cart.find(i => String(i.id) === String(prod.id));
       if (existing) existing.qty += 1;
-      else cart.push({ id: prod.id, storeId, name: prod.name, price: prod.price, qty: 1 });
+      else cart.push({ id: prod.id, storeId, name: prod.name, price: Number(prod.price), qty: 1 });
       renderCart();
       toast('تمت إضافة ' + prod.name);
-    }
+    };
 
     function renderCart() {
       const itemsEl = document.getElementById('cart-items');
@@ -688,15 +702,15 @@
       sumEl.innerHTML = `المجموع: <strong>${subtotal} د.ل</strong> + توصيل <strong>${state.deliveryFee} د.ل</strong> = <strong>${subtotal + state.deliveryFee} د.ل</strong>`;
     }
 
-    function sendOtp() {
+    window.sendOtp = function() {
       const phone = document.getElementById('cust-phone').value.trim();
       if (!phone) return toast('أدخلي رقم الهاتف أولاً');
       generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
       document.getElementById('cust-otp').value = generatedOtp;
       toast('تم إرسال رمز التحقق التجريبي');
-    }
+    };
 
-    function placeOrder() {
+    window.placeOrder = async function() {
       const name = document.getElementById('cust-name').value.trim();
       const phone = document.getElementById('cust-phone').value.trim();
       const address = document.getElementById('cust-address').value.trim();
@@ -705,31 +719,39 @@
 
       const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
       const order = {
-        id: 'AB-' + Math.floor(10000 + Math.random() * 90000),
+        orderNumber: 'AB-' + Math.floor(10000 + Math.random() * 90000),
         customer: name,
         phone,
         address,
+        items: cart,
         subtotal,
-        fee: state.deliveryFee,
-        total: subtotal + state.deliveryFee,
-        status: 'قيد التجهيز'
+        fee: Number(state.deliveryFee),
+        total: subtotal + Number(state.deliveryFee),
+        status: 'قيد التجهيز',
+        createdAt: serverTimestamp()
       };
-      state.orders.unshift(order);
-      cart = [];
-      saveState();
-      renderCart();
-      renderOrders();
-      renderStores();
-      toast('تم إرسال طلبك بنجاح');
-    }
+
+      try {
+        await addDoc(collection(db, 'orders'), order);
+        saveMyOrder({ id: order.orderNumber, customer: name, total: order.total, status: order.status });
+        cart = [];
+        renderCart();
+        renderOrders();
+        toast('تم إرسال طلبك بنجاح إلى المنصة');
+      } catch (err) {
+        console.error(err);
+        toast('تعذر إرسال الطلب، تأكدي من مفاتيح Firebase');
+      }
+    };
 
     function renderOrders() {
       const tbody = document.getElementById('orders-table');
-      if (!state.orders.length) {
+      const list = getMyOrders();
+      if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="4" class="meta">لا توجد طلبات بعد.</td></tr>';
         return;
       }
-      tbody.innerHTML = state.orders.map(o => `
+      tbody.innerHTML = list.map(o => `
         <tr>
           <td>${o.id}</td>
           <td>${o.customer}</td>
@@ -739,7 +761,10 @@
       `).join('');
     }
 
-    function registerStore() {
+    window.registerStore = async function() {
+      if (!adminAuthed) {
+        return toast('حسب قواعد الأمان الحالية، إضافة المحلات تتم من قبل المديرة فقط.');
+      }
       const name = document.getElementById('st-name').value.trim();
       const phone = document.getElementById('st-phone').value.trim();
       const category = document.getElementById('st-cat').value;
@@ -751,60 +776,95 @@
       if (sample && sample.includes('-')) {
         const [pName, pPrice] = sample.split('-');
         const priceNum = Number(pPrice.trim()) || 15;
-        products.push({ id: Date.now(), name: pName.trim(), price: priceNum });
+        products.push({ id: String(Date.now()), name: pName.trim(), price: priceNum });
       }
 
-      state.stores.push({
-        id: Date.now(),
-        name,
-        phone,
-        category,
-        address,
-        approved: false,
-        products
-      });
-      saveState();
-      toast('تم إرسال طلب المحل بانتظار موافقة المديرة');
-    }
+      try {
+        await addDoc(collection(db, 'stores'), {
+          name,
+          phone,
+          category,
+          address,
+          approved: false,
+          products,
+          createdAt: serverTimestamp()
+        });
+        toast('تم تسجيل المحل في قاعدة البيانات');
+      } catch (err) {
+        console.error(err);
+        toast('تعذر حفظ المحل');
+      }
+    };
 
-    function registerCourier() {
+    window.registerCourier = async function() {
+      if (!adminAuthed) {
+        return toast('حسب قواعد الأمان الحالية، تسجيل المندوبين يتم من قبل المديرة فقط.');
+      }
       const name = document.getElementById('co-name').value.trim();
       const phone = document.getElementById('co-phone').value.trim();
       const vehicle = document.getElementById('co-vehicle').value.trim() || 'مركبة';
       if (!name || !phone) return toast('أدخلي الاسم ورقم الهاتف');
 
-      state.couriers.push({ id: Date.now(), name, phone, vehicle, approved: false });
-      saveState();
-      toast('تم تسجيل المندوب بانتظار موافقة المديرة');
-    }
+      try {
+        await addDoc(collection(db, 'couriers'), {
+          name,
+          phone,
+          vehicle,
+          approved: false,
+          createdAt: serverTimestamp()
+        });
+        toast('تم تسجيل المندوب بنجاح');
+      } catch (err) {
+        console.error(err);
+        toast('تعذر تسجيل المندوب');
+      }
+    };
 
-    function togglePass() {
+    window.togglePass = function() {
       const input = document.getElementById('adm-pass');
       const btn = document.querySelector('.eye-btn');
       const isPass = input.type === 'password';
       input.type = isPass ? 'text' : 'password';
       btn.textContent = isPass ? 'إخفاء' : 'إظهار';
-    }
+    };
 
-    function loginAdmin() {
-      const phone = document.getElementById('adm-phone').value.trim();
+    window.loginAdmin = async function() {
+      const email = document.getElementById('adm-email').value.trim();
       const pass = document.getElementById('adm-pass').value;
-      if (phone === state.adminPhone && pass === state.adminPass) {
-        adminAuthed = true;
-        document.getElementById('adm-phone').value = '';
+      if (!email || !pass) return toast('أدخلي البريد الإلكتروني وكلمة المرور');
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.email !== ADMIN_EMAIL) {
+          await signOut(auth);
+          return toast('هذا الحساب لا يملك صلاحية الإدارة');
+        }
         document.getElementById('adm-pass').value = '';
-        document.getElementById('adm-pass').type = 'password';
-        document.querySelector('.eye-btn').textContent = 'إظهار';
-        renderAdmin();
         toast('مرحباً بكِ في لوحة التحكم');
-      } else {
+      } catch (err) {
+        console.error(err);
         toast('بيانات الدخول غير صحيحة');
       }
-    }
+    };
 
-    function logoutAdmin() {
-      adminAuthed = false;
-      renderAdmin();
+    window.logoutAdmin = async function() {
+      await signOut(auth);
+      toast('تم تسجيل الخروج');
+    };
+
+    function subscribeAdminData() {
+      if (unsubOrders) unsubOrders();
+      if (unsubCouriers) unsubCouriers();
+
+      unsubOrders = onSnapshot(collection(db, 'orders'), (snap) => {
+        state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAdmin();
+        renderStores();
+      });
+
+      unsubCouriers = onSnapshot(collection(db, 'couriers'), (snap) => {
+        state.couriers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAdmin();
+      });
     }
 
     function renderAdmin() {
@@ -812,20 +872,30 @@
       document.getElementById('admin-panel').classList.toggle('hidden', !adminAuthed);
       if (!adminAuthed) return;
 
-      const sales = state.orders.reduce((a, o) => a + o.subtotal, 0);
-      const profit = state.orders.reduce((a, o) => a + (o.subtotal * (state.commissionRate / 100)) + o.fee, 0);
+      const sales = state.orders.reduce((a, o) => a + Number(o.subtotal || 0), 0);
+      const profit = state.orders.reduce((a, o) => a + (Number(o.subtotal || 0) * (state.commissionRate / 100)) + Number(o.fee || 0), 0);
       document.getElementById('adm-sales').textContent = sales.toFixed(2) + ' د.ل';
       document.getElementById('adm-profit').textContent = profit.toFixed(2) + ' د.ل';
 
       document.getElementById('cfg-commission').value = state.commissionRate;
       document.getElementById('cfg-fee').value = state.deliveryFee;
 
+      document.getElementById('adm-orders').innerHTML = state.orders.map(o => `
+        <tr>
+          <td>${o.orderNumber || o.id.slice(0, 6)}</td>
+          <td>${o.customer || ''}</td>
+          <td>${o.phone || ''}</td>
+          <td>${o.total || 0} د.ل</td>
+          <td><span class="pill pill-wait">${o.status || 'جديد'}</span></td>
+        </tr>
+      `).join('');
+
       document.getElementById('adm-stores').innerHTML = state.stores.map(s => `
         <tr>
           <td>${s.name}</td>
           <td>${s.category}</td>
           <td><span class="pill ${s.approved ? 'pill-ok' : 'pill-wait'}">${s.approved ? 'معتمد' : 'بانتظار الموافقة'}</span></td>
-          <td><button class="btn ${s.approved ? 'btn-danger' : 'btn-success'}" onclick="toggleStore(${s.id})">${s.approved ? 'إيقاف' : 'قبول'}</button></td>
+          <td><button class="btn ${s.approved ? 'btn-danger' : 'btn-success'}" onclick="toggleStore('${s.id}')">${s.approved ? 'إيقاف' : 'قبول'}</button></td>
         </tr>
       `).join('');
 
@@ -834,37 +904,68 @@
           <td>${c.name}</td>
           <td>${c.phone}</td>
           <td><span class="pill ${c.approved ? 'pill-ok' : 'pill-wait'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span></td>
-          <td><button class="btn ${c.approved ? 'btn-danger' : 'btn-success'}" onclick="toggleCourier(${c.id})">${c.approved ? 'إيقاف' : 'قبول'}</button></td>
+          <td><button class="btn ${c.approved ? 'btn-danger' : 'btn-success'}" onclick="toggleCourier('${c.id}')">${c.approved ? 'إيقاف' : 'قبول'}</button></td>
         </tr>
       `).join('');
     }
 
-    function toggleStore(id) {
+    window.toggleStore = async function(id) {
       const s = state.stores.find(x => x.id === id);
       if (!s) return;
-      s.approved = !s.approved;
-      saveState();
-      renderAdmin();
-      renderStores();
-    }
+      await updateDoc(doc(db, 'stores', id), { approved: !s.approved });
+    };
 
-    function toggleCourier(id) {
+    window.toggleCourier = async function(id) {
       const c = state.couriers.find(x => x.id === id);
       if (!c) return;
-      c.approved = !c.approved;
-      saveState();
-      renderAdmin();
-    }
+      await updateDoc(doc(db, 'couriers', id), { approved: !c.approved });
+    };
 
-    function saveConfig() {
-      state.commissionRate = Number(document.getElementById('cfg-commission').value) || 0;
-      state.deliveryFee = Number(document.getElementById('cfg-fee').value) || 0;
-      saveState();
+    window.saveConfig = async function() {
+      const commissionRate = Number(document.getElementById('cfg-commission').value) || 0;
+      const deliveryFee = Number(document.getElementById('cfg-fee').value) || 0;
+      try {
+        await setDoc(doc(db, 'settings', 'general'), { commissionRate, deliveryFee }, { merge: true });
+        state.commissionRate = commissionRate;
+        state.deliveryFee = deliveryFee;
+        renderStores();
+        renderCart();
+        renderAdmin();
+        toast('تم حفظ الإعدادات في قاعدة البيانات');
+      } catch (err) {
+        console.error(err);
+        toast('تعذر حفظ الإعدادات');
+      }
+    };
+
+    // الاستماع لتحديثات الإعدادات والمحلات للجميع
+    onSnapshot(doc(db, 'settings', 'general'), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.commissionRate !== undefined) state.commissionRate = Number(d.commissionRate);
+        if (d.deliveryFee !== undefined) state.deliveryFee = Number(d.deliveryFee);
+        renderStores();
+        renderCart();
+        if (adminAuthed) renderAdmin();
+      }
+    });
+
+    onSnapshot(collection(db, 'stores'), (snap) => {
+      state.stores = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderStores();
-      renderCart();
+      if (adminAuthed) renderAdmin();
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      adminAuthed = !!(user && user.email === ADMIN_EMAIL);
+      if (adminAuthed) {
+        subscribeAdminData();
+      } else {
+        if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+        if (unsubCouriers) { unsubCouriers(); unsubCouriers = null; }
+      }
       renderAdmin();
-      toast('تم حفظ الإعدادات');
-    }
+    });
 
     renderCategories();
     renderStores();
