@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الأبياري للتوصيل</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #059669;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px;
+    }
+    h1 { font-size: 1.5rem; text-align: center; margin-bottom: 6px; color: var(--primary); }
+    h2 { font-size: 1.2rem; margin-bottom: 12px; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; width: auto; }
+    .role-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 20px 12px; background: #fff; border: 1.5px solid var(--border);
+      border-radius: 14px; font-weight: 700; color: var(--text);
+    }
+    .role-btn span { font-size: 1.8rem; }
+    .hidden { display: none !important; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
+    input, textarea {
+      width: 100%; padding: 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: #fff;
+    }
+    .order-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; background: #fafafa;
+    }
+    .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-new { background: #dbeafe; color: #1e40af; }
+    .badge-way { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #d1fae5; color: #065f46; }
+    .stat-box { background: #eff6ff; padding: 12px; border-radius: 12px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.3rem; color: var(--primary); }
+    .msg { padding: 10px; border-radius: 10px; font-size: 0.9rem; margin-top: 10px; text-align: center; }
+    .msg-ok { background: #d1fae5; color: #065f46; }
+    .msg-err { background: #fee2e2; color: #991b1b; }
+    .back-btn { background: none; border: none; color: var(--primary); width: auto; padding: 0; margin-bottom: 12px; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- الشاشة الرئيسية -->
+    <div id="view-home" class="card">
+      <h1>نظام الأبياري للتوصيل</h1>
+      <p class="subtitle">سعر التوصيل الثابت: 10 د.ل</p>
+      <div class="grid">
+        <button class="role-btn" onclick="openView('customer')"><span>🛒</span>الزبون</button>
+        <button class="role-btn" onclick="openView('shop')"><span>🏪</span>المحل</button>
+        <button class="role-btn" onclick="openView('delegate-login')"><span>🛵</span>المندوب</button>
+        <button class="role-btn" onclick="openView('admin-login')"><span>👑</span>الإدارة</button>
+      </div>
+    </div>
+
+    <!-- واجهة الزبون -->
+    <div id="view-customer" class="card hidden">
+      <button class="back-btn" onclick="openView('home')">← رجوع</button>
+      <h2>طلب توصيل جديد (زبون)</h2>
+      <label>اسم الزبون</label>
+      <input id="c-name" placeholder="مثال: محمد علي" />
+      <label>رقم الهاتف</label>
+      <input id="c-phone" type="tel" placeholder="09X XXXXXXX" />
+      <label>العنوان / الموقع</label>
+      <input id="c-address" placeholder="المنطقة / أقرب نقطة دالة" />
+      <label>تفاصيل الطلب</label>
+      <textarea id="c-details" rows="2" placeholder="اكتب تفاصيل طلبك هنا"></textarea>
+      <p style="margin:10px 0;font-weight:700;color:var(--primary)">رسوم التوصيل الثابتة: 10 د.ل</p>
+      <button class="btn-primary" onclick="createOrder('زبون')">إرسال الطلب</button>
+      <div id="c-msg"></div>
+    </div>
+
+    <!-- واجهة المحل -->
+    <div id="view-shop" class="card hidden">
+      <button class="back-btn" onclick="openView('home')">← رجوع</button>
+      <h2>إضافة طلب (محل)</h2>
+      <label>اسم المحل</label>
+      <input id="s-shop" placeholder="مثال: مطعم / متجر..." />
+      <label>اسم / رقم الزبون</label>
+      <input id="s-phone" placeholder="09X XXXXXXX" />
+      <label>العنوان</label>
+      <input id="s-address" placeholder="عنوان التوصيل" />
+      <label>ملاحظات / تفاصيل</label>
+      <textarea id="s-details" rows="2" placeholder="قيمة الفاتورة أو تفاصيل الطلب"></textarea>
+      <p style="margin:10px 0;font-weight:700;color:var(--primary)">رسوم التوصيل الثابتة: 10 د.ل</p>
+      <button class="btn-primary" onclick="createOrder('محل')">إرسال للمندوب</button>
+      <div id="s-msg"></div>
+    </div>
+
+    <!-- دخول المندوب -->
+    <div id="view-delegate-login" class="card hidden">
+      <button class="back-btn" onclick="openView('home')">← رجوع</button>
+      <h2>دخول المندوب</h2>
+      <label>الرمز السري</label>
+      <input id="delegate-pin" type="password" inputmode="numeric" placeholder="أدخل الرمز" />
+      <button class="btn-primary" style="margin-top:12px" onclick="verifyPin('delegate')">دخول</button>
+      <div id="dl-msg"></div>
+    </div>
+
+    <!-- لوحة المندوب -->
+    <div id="view-delegate" class="card hidden">
+      <button class="back-btn" onclick="openView('home')">← خروج</button>
+      <h2>لوحة المندوب</h2>
+      <div id="delegate-orders">جاري تحميل الطلبات...</div>
+    </div>
+
+    <!-- دخول الإدارة -->
+    <div id="view-admin-login" class="card hidden">
+      <button class="back-btn" onclick="openView('home')">← رجوع</button>
+      <h2>دخول الإدارة (خاص بكِ)</h2>
+      <label>كلمة سر الإدارة</label>
+      <input id="admin-pin" type="password" inputmode="numeric" placeholder="أدخل كلمة السر" />
+      <button class="btn-primary" style="margin-top:12px" onclick="verifyPin('admin')">دخول</button>
+      <div id="al-msg"></div>
+    </div>
+
+    <!-- لوحة الإدارة -->
+    <div id="view-admin" class="card hidden">
+      <button class="back-btn" onclick="openView('home')">← خروج</button>
+      <h2>لوحة التحكم (الإدارة)</h2>
+      <div class="grid" style="margin-bottom:16px">
+        <div class="stat-box"><strong id="stat-total">0</strong>إجمالي الطلبات</div>
+        <div class="stat-box"><strong id="stat-fee">0 د.ل</strong>إجمالي التوصيل</div>
+      </div>
+      <div id="admin-orders">جاري تحميل الطلبات...</div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBM5U4NsMU5_ZczTt1QcWO1L80CwFIYtNQ",
+      authDomain: "alabyari-app.firebaseapp.com",
+      projectId: "alabyari-app",
+      storageBucket: "alabyari-app.firebasestorage.app",
+      messagingSenderId: "1083051639380",
+      appId: "1:1083051639380:web:6744fbaf14e8e3f4dde3c1",
+      measurementId: "G-Y4GMKYDQ4H"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const DELIVERY_FEE = 10;
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    let DELEGATE_HASH = "";
+    let ADMIN_HASH = "";
+    (async () => {
+      DELEGATE_HASH = await sha256("23111999");
+      ADMIN_HASH = await sha256("20262026");
+    })();
+
+    window.openView = function(name) {
+      document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      if (name === 'delegate' || name === 'admin') listenOrders();
+    };
+
+    window.verifyPin = async function(role) {
+      const inputId = role === 'delegate' ? 'delegate-pin' : 'admin-pin';
+      const msgId = role === 'delegate' ? 'dl-msg' : 'al-msg';
+      const val = document.getElementById(inputId).value.trim();
+      const enteredHash = await sha256(val);
+      const targetHash = role === 'delegate' ? DELEGATE_HASH : ADMIN_HASH;
+
+      if (enteredHash === targetHash) {
+        document.getElementById(msgId).innerHTML = "";
+        document.getElementById(inputId).value = "";
+        openView(role);
+      } else {
+        document.getElementById(msgId).innerHTML = '<div class="msg msg-err">الرمز غير صحيح</div>';
+      }
+    };
+
+    window.createOrder = async function(source) {
+      const msgEl = document.getElementById(source === 'زبون' ? 'c-msg' : 's-msg');
+      const name = source === 'زبون'
+        ? document.getElementById('c-name').value.trim()
+        : document.getElementById('s-shop').value.trim();
+      const phone = document.getElementById(source === 'زبون' ? 'c-phone' : 's-phone').value.trim();
+      const address = document.getElementById(source === 'زبون' ? 'c-address' : 's-address').value.trim();
+      const details = document.getElementById(source === 'زبون' ? 'c-details' : 's-details').value.trim();
+
+      if (!name || !phone || !address) {
+        msgEl.innerHTML = '<div class="msg msg-err">يرجى تعبئة الاسم والهاتف والعنوان</div>';
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "orders"), {
+          source, name, phone, address, details,
+          fee: DELIVERY_FEE,
+          status: "جديد",
+          createdAt: serverTimestamp()
+        });
+        msgEl.innerHTML = '<div class="msg msg-ok">تم إرسال الطلب بنجاح!</div>';
+        document.querySelectorAll(source === 'زبون' ? '#view-customer input, #view-customer textarea' : '#view-shop input, #view-shop textarea')
+          .forEach(i => i.value = "");
+      } catch (e) {
+        msgEl.innerHTML = '<div class="msg msg-err">تعذر الإرسال، يرجى المحاولة مرة أخرى.</div>';
+      }
+    };
+
+    window.updateStatus = async function(id, status) {
+      await updateDoc(doc(db, "orders", id), { status });
+    };
+
+    window.deleteOrder = async function(id) {
+      if (confirm("هل أنتِ متأكدة من حذف هذا الطلب؟")) {
+        await deleteDoc(doc(db, "orders", id));
+      }
+    };
+
+    let unsub = null;
+    function listenOrders() {
+      if (unsub) return;
+      const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+      unsub = onSnapshot(q, (snap) => {
+        const items = [];
+        let totalFee = 0;
+        snap.forEach(d => {
+          const data = d.data();
+          items.push({ id: d.id, ...data });
+          if (data.status === "تم التسليم") totalFee += (data.fee || DELIVERY_FEE);
+        });
+
+        document.getElementById('stat-total').textContent = items.length;
+        document.getElementById('stat-fee').textContent = totalFee + " د.ل";
+
+        const badgeClass = (s) => s === "تم التسليم" ? "badge-done" : s === "جاري التوصيل" ? "badge-way" : "badge-new";
+
+        const render = (isAdmin) => items.length === 0
+          ? '<p style="color:var(--muted);text-align:center">لا توجد طلبات حالياً.</p>'
+          : items.map(o => `
+            <div class="order-item">
+              <div class="order-head">
+                <strong>${o.name} (${o.source})</strong>
+                <span class="badge ${badgeClass(o.status)}">${o.status}</span>
+              </div>
+              <div style="font-size:0.9rem;color:#374151;line-height:1.6">
+                📞 ${o.phone}<br>
+                📍 ${o.address}<br>
+                ${o.details ? '📝 ' + o.details + '<br>' : ''}
+                💰 التوصيل: ${o.fee || DELIVERY_FEE} د.ل
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                <button class="btn-outline btn-sm" onclick="updateStatus('${o.id}','جاري التوصيل')">جاري التوصيل</button>
+                <button class="btn-success btn-sm" onclick="updateStatus('${o.id}','تم التسليم')">تم التسليم</button>
+                ${isAdmin ? `<button class="btn-danger btn-sm" onclick="deleteOrder('${o.id}')">حذف</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+
+        document.getElementById('delegate-orders').innerHTML = render(false);
+        document.getElementById('admin-orders').innerHTML = render(true);
+      });
+    }
+  </script>
+</body>
+</html>
