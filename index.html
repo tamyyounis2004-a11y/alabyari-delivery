@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام الأبياري للتوصيل</title>
+  <title>نظام الأبياري للتوصيل — النسخة السحابية</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: #f3f7fc; color: #0f172a; padding-bottom: 86px; }
+    body { margin: 0; background: #f3f7fc; color: #0f172a; padding-bottom: 88px; }
     header { position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 16px rgba(29,78,216,.25); }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo { width: 42px; height: 42px; border-radius: 12px; background: #fff; color: #1d4ed8; font-weight: 900; font-size: 22px; display: grid; place-items: center; }
     .brand h1 { margin: 0; font-size: 17px; }
     .brand small { opacity: .92; font-size: 11px; }
     .top-actions { display: flex; gap: 8px; align-items: center; }
-    .wa-btn { width: 40px; height: 40px; border-radius: 12px; background: #16a34a; color: #fff; display: grid; place-items: center; text-decoration: none; }
+    .icon-btn { border: 0; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; padding: 8px 10px; border-radius: 12px; cursor: pointer; font-size: 12px; }
     .cart-btn { border: 0; background: #fff; color: #1d4ed8; font-weight: 800; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
     .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
     .hero { background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 16px; }
     .hero h2 { margin: 0 0 6px; font-size: 20px; }
     .hero p { margin: 0 0 12px; font-size: 13px; opacity: .95; }
-    .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-white { background: #fff; color: #1d4ed8; }
     .btn-blue { background: #1d4ed8; color: #fff; }
     .btn-green { background: #16a34a; color: #fff; }
@@ -59,6 +59,8 @@
     .modal-card { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; padding: 18px; max-height: 90vh; overflow-y: auto; }
     .hidden { display: none !important; }
     .msg { font-size: 12px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(15,23,42,.25); display: inline-block; }
+    .toast-wrap { position: fixed; top: 74px; left: 16px; right: 16px; z-index: 60; display: grid; gap: 8px; pointer-events: none; max-width: 440px; margin: 0 auto; }
+    .toast { background: #0f172a; color: #fff; padding: 12px 14px; border-radius: 14px; font-size: 13px; box-shadow: 0 10px 25px rgba(15,23,42,.25); pointer-events: auto; }
   </style>
 </head>
 <body>
@@ -68,68 +70,69 @@
     <div class="logo">أ</div>
     <div>
       <h1>نظام الأبياري للتوصيل</h1>
-      <small id="syncBadge">الدفع كاش • جاري الاتصال بالسحابة...</small>
+      <small id="syncBadge">اشتراك 30 د.ل • إشعارات مفتوحة • جاري الاتصال...</small>
     </div>
   </div>
   <div class="top-actions">
-    <a class="wa-btn" href="https://wa.me/218946847127?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D8%A3%D8%A8%D9%8A%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D8%AA%D9%88%D8%B5%D9%8A%D9%84" target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.4.1 12c0 2.1.6 4.2 1.6 6L0 24l6.3-1.6A12 12 0 0 0 12 24c6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.5zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 0 1-1.5-5.2c0-5.4 4.4-9.8 9.9-9.8 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.4-4.4 9.8-9.9 9.8zm5.4-7.4c-.3-.1-1.8-.9-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8 1-1 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>
-    </a>
+    <button class="icon-btn" type="button" onclick="enableNotifications()">🔔 تفعيل الإشعارات</button>
     <button class="cart-btn" type="button" onclick="openCart()">السلة (<span id="cartCount">0</span>)</button>
   </div>
 </header>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
 <main class="wrap">
   <!-- 1. الزبون -->
   <section id="view-customer">
     <div class="hero">
       <h2>اطلب من الأبياري للباب</h2>
-      <p>تحديد الموقع بالـ GPS • الدفع كاش فقط • تتبع مباشر للطلب</p>
+      <p>تحديد الموقع بالـ GPS • الدفع كاش • خصوصية كاملة للجميع</p>
       <div class="row">
         <button class="btn btn-white" type="button" onclick="getGPS()">تحديد موقعي بالـ GPS</button>
-        <button class="btn btn-outline" type="button" onclick="go('register')">تسجيل حساب جديد</button>
+        <button class="btn btn-outline" type="button" onclick="go('register')">اشتراك / تسجيل (30 د.ل شهرياً)</button>
       </div>
       <div class="msg" id="gpsText">الموقع: الأبياري (افتراضي)</div>
     </div>
     <div class="filters" id="storeChips"></div>
     <div class="grid" id="productCards"></div>
     <div class="box">
-      <h3>متابعة الطلبات</h3>
+      <h3>متابعة طلباتي</h3>
       <div id="customerOrders"></div>
     </div>
   </section>
 
-  <!-- 2. تسجيل حساب (زبون / متجر / كابتن) -->
+  <!-- 2. تسجيل واشتراك شهري (30 د.ل) -->
   <section id="view-register" class="hidden">
     <form class="box" onsubmit="submitReg(event)">
-      <h3>تسجيل حساب جديد (بانتظار موافقة الإدارة)</h3>
-      <p style="font-size:12px;color:#64748b;margin-top:0">أدخل اسمك الحقيقي ورقم هاتفك الحقيقي؛ بياناتك سرية ولا تظهر للعامة.</p>
+      <h3>تسجيل حساب واشتراك شهري (30 د.ل للمحلات وغيرها)</h3>
+      <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. الاشتراك الشهري للمحلات والكباتن والأنشطة: <strong>30 د.ل</strong>.</p>
       <div class="form-grid">
         <select id="regRole" required>
+          <option value="merchant">صاحب متجر / مطعم (اشتراك 30 د.ل)</option>
+          <option value="driver">كابتن توصيل (اشتراك 30 د.ل)</option>
+          <option value="other">نشاط / خدمة أخرى (اشتراك 30 د.ل)</option>
           <option value="customer">زبون</option>
-          <option value="merchant">صاحب متجر / مطعم</option>
-          <option value="driver">كابتن توصيل</option>
         </select>
         <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
         <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
-        <input id="regExtra" type="text" placeholder="اسم المتجر أو نوع المركبة (اختياري)" />
+        <input id="regExtra" type="text" placeholder="اسم المتجر أو النشاط / المركبة" />
       </div>
-      <button class="btn btn-blue" style="margin-top:12px;width:100%" type="submit">إرسال طلب التسجيل</button>
+      <button class="btn btn-blue" style="margin-top:12px;width:100%" type="submit">إرسال طلب التسجيل والاشتراك</button>
     </form>
 
     <div class="box">
-      <h3>حالة طلبات التسجيل</h3>
+      <h3>حالة الاشتراكات والطلبات (خصوصية كاملة)</h3>
       <div id="regStatusList"></div>
     </div>
   </section>
 
-  <!-- 3. المحلات والمطاعم -->
+  <!-- 3. المحلات -->
   <section id="view-merchant" class="hidden">
     <div class="box">
       <div class="row">
         <div>
           <h3>لوحة المحلات والمطاعم</h3>
-          <small style="color:#64748b">بيانات الزبائن مخفية عن المحل حفاظاً على الخصوصية</small>
+          <small style="color:#64748b">الاشتراك الشهري: 30 د.ل • بيانات الزبائن مخفية عن المحل</small>
         </div>
         <select id="merchantStore" style="max-width:240px" onchange="renderMerchant()"></select>
       </div>
@@ -158,7 +161,7 @@
     </div>
   </section>
 
-  <!-- 4. كابتن التوصيل -->
+  <!-- 4. الكابتن -->
   <section id="view-driver" class="hidden">
     <div class="box">
       <div class="row">
@@ -168,11 +171,11 @@
           <button class="btn btn-blue" type="button" onclick="getGPS()">موقعي</button>
         </div>
       </div>
-      <small style="color:#64748b">رقم الزبون يظهر لك فقط بعد قبول الطلب، ويختفي تلقائياً بعد «تم التوصيل».</small>
+      <small style="color:#64748b">رقم واسم وموقع الزبون يظهرون لك فقط بعد قبول الطلب، ويختفون تلقائياً بعد «تم التوصيل».</small>
     </div>
     <div class="stats">
       <div class="stat"><span>المسلّمة</span><b id="dCount">0</b></div>
-      <div class="stat light"><span>الأرباح</span><b id="dEarn">0 د.ل</b></div>
+      <div class="stat light"><span>رسوم التوصيل المكتسبة</span><b id="dEarn">0 د.ل</b></div>
     </div>
     <div class="box">
       <h3>الطلبات المتاحة</h3>
@@ -190,30 +193,25 @@
         <input id="pinInput" type="password" required placeholder="كلمة السر" autocomplete="current-password" style="text-align:center" />
         <button class="btn btn-blue" style="width:100%" type="submit">دخول</button>
       </form>
-      <a class="btn btn-outline" style="width:100%;margin-top:8px" href="mailto:tamyyounis2004@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AF%D8%AE%D9%88%D9%84%20%D9%84%D9%88%D8%AD%D8%A9%20%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20-%20%D8%A7%D9%84%D8%A3%D8%A8%D9%8A%D8%A7%D8%B1%D9%8A">تواصل مع البريد الإداري</a>
     </div>
     <div id="adminBody" class="hidden">
       <div class="stats">
-        <div class="stat"><span>طلبات التسجيل المعلقة</span><b id="aPending">0</b></div>
+        <div class="stat"><span>اشتراكات معلقة (30 د.ل)</span><b id="aPending">0</b></div>
+        <div class="stat light"><span>إجمالي الاشتراكات</span><b id="aSubTotal">0 د.ل</b></div>
         <div class="stat light"><span>الطلبات</span><b id="aOrders">0</b></div>
-        <div class="stat light"><span>المتاجر المعتمدة</span><b id="aStores">0</b></div>
-        <div class="stat light"><span>الكباتن المعتمدون</span><b id="aDrivers">0</b></div>
+        <div class="stat light"><span>المشتركون المعتمدون</span><b id="aMembers">0</b></div>
       </div>
 
       <div class="box">
-        <h3>طلبات التسجيل (موافقة أو رفض)</h3>
+        <h3>طلبات التسجيل والاشتراك (30 د.ل شهرياً)</h3>
         <div id="adminRegList"></div>
-      </div>
-
-      <div class="box">
-        <h3>الزبائن المعتمدون</h3>
-        <div id="adminCustomers"></div>
       </div>
 
       <div class="box">
         <h3>جميع الطلبات (مع الأسماء والأرقام والمواقع)</h3>
         <div id="adminOrders"></div>
       </div>
+
       <div class="row" style="margin-top:12px">
         <button class="btn btn-outline" type="button" onclick="lockAdmin()">قفل اللوحة</button>
         <button class="btn btn-red" type="button" onclick="resetAll()">إعادة ضبط البيانات</button>
@@ -234,8 +232,8 @@
       <input id="cName" type="text" placeholder="اسم الزبون" />
       <input id="cPhone" type="tel" placeholder="رقم الهاتف (مثال: 094xxxxxxx)" />
       <input id="cAddr" type="text" placeholder="العنوان أو أقرب نقطة دالة" />
-      <div class="msg" style="background:#eff6ff;color:#1d4ed8;width:100%;text-align:center">طريقة الدفع: كاش عند الاستلام فقط</div>
-      <div class="row"><strong>الإجمالي (شامل 5 د.ل توصيل):</strong><strong id="cartTotal">0 د.ل</strong></div>
+      <div class="msg" style="background:#eff6ff;color:#1d4ed8;width:100%;text-align:center">الدفع كاش عند الاستلام • رسوم التوصيل: 5 د.ل</div>
+      <div class="row"><strong>الإجمالي:</strong><strong id="cartTotal">0 د.ل</strong></div>
       <button class="btn btn-blue" type="button" onclick="sendOrder()">تأكيد وإرسال الطلب</button>
     </div>
   </div>
@@ -243,7 +241,7 @@
 
 <nav class="bottom-nav">
   <button class="nav-btn active" data-v="customer" type="button" onclick="go('customer')">الزبون</button>
-  <button class="nav-btn" data-v="register" type="button" onclick="go('register')">التسجيل</button>
+  <button class="nav-btn" data-v="register" type="button" onclick="go('register')">الاشتراك</button>
   <button class="nav-btn" data-v="merchant" type="button" onclick="go('merchant')">المحلات</button>
   <button class="nav-btn" data-v="driver" type="button" onclick="go('driver')">الكابتن</button>
   <button class="nav-btn" data-v="admin" type="button" onclick="go('admin')">الإدارة</button>
@@ -254,12 +252,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 (function () {
-  const KEY = "alabyari_v6";
-  const FEE = 5;
+  const KEY = "alabyari_cloud_v1";
+  const DELIVERY_FEE = 5;
+  const MONTHLY_SUB_FEE = 30;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
   const ADMIN_PASS_PLAIN = "091106051413112004";
   const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل"];
-  const ROLE_LABEL = { customer: "زبون", merchant: "صاحب متجر", driver: "كابتن توصيل" };
+  const ROLE_LABEL = { merchant: "متجر / مطعم", driver: "كابتن توصيل", other: "نشاط / خدمة", customer: "زبون" };
   const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#dbeafe"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#1d4ed8" font-size="24" font-family="Arial">الأبياري</text></svg>');
 
   const firebaseConfig = {
@@ -277,9 +276,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   const stateDocRef = doc(firestore, "alabyari_state", "main");
 
   const SEED = {
-    stores: [{ id: "s1", name: "مطعم الأبياري", phone: "0940000000" }],
-    drivers: [{ id: "d1", name: "كابتن سالم", phone: "0940000001" }],
-    customers: [],
+    stores: [{ id: "s1", name: "مطعم الأبياري", subFee: MONTHLY_SUB_FEE, paid: true }],
+    drivers: [{ id: "d1", name: "كابتن سالم", subFee: MONTHLY_SUB_FEE, paid: true }],
+    members: [],
     registrations: [],
     products: [
       { id: "p1", storeId: "s1", name: "وجبة شاورما", price: 18, cat: "وجبات", img: FALLBACK_IMG },
@@ -294,12 +293,47 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   let gps = { lat: 32.1148, lng: 20.0686 };
   let fileImg = "";
   let adminOk = false;
+  let lastOrderCount = db.orders.length;
 
-  function maskPhone(phone) {
-    const clean = String(phone || "").trim();
-    if (!clean || clean === "غير محدد") return "مخفي";
-    return clean.length > 3 ? `${clean.slice(0, 3)}••••` : "••••";
+  // إشعارات مفتوحة (داخل التطبيق + صوت + متصفح)
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+    } catch {}
   }
+
+  function notify(title, body) {
+    playBeep();
+    const wrap = document.getElementById("toastWrap");
+    if (wrap) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<strong>${title}</strong><br><small>${body}</small>`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(title, { body }); } catch {}
+    }
+  }
+
+  window.enableNotifications = async function () {
+    if (!("Notification" in window)) {
+      notify("الإشعارات مفعّلة", "تم تفعيل التنبيهات الصوتية والداخلية.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    notify("الإشعارات", perm === "granted" ? "تم تفعيل إشعارات المتصفح والتطبيق." : "التنبيهات الداخلية والصوتية مفعّلة.");
+  };
 
   function normalizeDb(raw) {
     const base = JSON.parse(JSON.stringify(SEED));
@@ -307,7 +341,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     return {
       stores: Array.isArray(raw.stores) ? raw.stores : base.stores,
       drivers: Array.isArray(raw.drivers) ? raw.drivers : base.drivers,
-      customers: Array.isArray(raw.customers) ? raw.customers : [],
+      members: Array.isArray(raw.members) ? raw.members : [],
       registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
       products: Array.isArray(raw.products) ? raw.products : base.products,
       orders: Array.isArray(raw.orders) ? raw.orders : []
@@ -330,9 +364,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     render();
     try {
       await setDoc(stateDocRef, db, { merge: false });
-      setSyncBadge("الدفع كاش • متصل بالسحابة");
+      setSyncBadge("اشتراك 30 د.ل • متصل بالسحابة");
     } catch {
-      setSyncBadge("الدفع كاش • وضع محلي مؤقت");
+      setSyncBadge("اشتراك 30 د.ل • وضع محلي مؤقت");
     }
   }
 
@@ -341,20 +375,26 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       const snap = await getDoc(stateDocRef);
       if (snap.exists()) {
         db = normalizeDb(snap.data());
+        lastOrderCount = db.orders.length;
         try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
         render();
       } else {
         await setDoc(stateDocRef, db, { merge: false });
       }
-      setSyncBadge("الدفع كاش • متصل بالسحابة");
+      setSyncBadge("اشتراك 30 د.ل • متصل بالسحابة");
       onSnapshot(stateDocRef, (docSnap) => {
         if (!docSnap.exists()) return;
-        db = normalizeDb(docSnap.data());
+        const nextDb = normalizeDb(docSnap.data());
+        if (nextDb.orders.length > lastOrderCount) {
+          notify("طلب جديد", "وصل طلب توصيل جديد إلى النظام.");
+        }
+        lastOrderCount = nextDb.orders.length;
+        db = nextDb;
         try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
         render();
       });
     } catch {
-      setSyncBadge("الدفع كاش • تحقق من قواعد Firestore");
+      setSyncBadge("اشتراك 30 د.ل • تحقق من قواعد Firestore");
     }
   }
 
@@ -366,10 +406,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     render();
   };
 
-  window.setFilterStore = function (id) {
-    filterStore = id;
-    render();
-  };
+  window.setFilterStore = function (id) { filterStore = id; render(); };
 
   window.submitReg = function (e) {
     e.preventDefault();
@@ -377,15 +414,18 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const name = document.getElementById("regName").value.trim();
     const phone = document.getElementById("regPhone").value.trim();
     const extra = document.getElementById("regExtra").value.trim();
+    const fee = role === "customer" ? 0 : MONTHLY_SUB_FEE;
     db.registrations.unshift({
       id: "REG-" + String(Date.now()).slice(-5),
       role, name, phone, extra,
+      fee,
+      paid: fee > 0,
       status: "pending",
       createdAt: new Date().toLocaleString("ar-LY")
     });
     e.target.reset();
     save();
-    alert("تم إرسال طلب التسجيل؛ بياناتك سرية وبانتظار موافقة الإدارة.");
+    notify("تم إرسال الطلب", fee > 0 ? `تم تسجيل طلب الاشتراك (${fee} د.ل شهرياً).` : "تم إرسال طلب التسجيل.");
   };
 
   window.decideReg = function (id, decision) {
@@ -394,15 +434,16 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     r.status = decision;
     if (decision === "approved") {
       if (r.role === "merchant") {
-        const storeName = r.extra ? `${r.extra} (${r.name})` : `متجر ${r.name}`;
-        if (!db.stores.some(s => s.regId === r.id)) db.stores.push({ id: "s" + Date.now(), name: storeName, phone: r.phone, regId: r.id });
+        const storeName = r.extra ? `${r.extra}` : `متجر ${r.name}`;
+        if (!db.stores.some(s => s.regId === r.id)) db.stores.push({ id: "s" + Date.now(), name: storeName, subFee: MONTHLY_SUB_FEE, paid: true, regId: r.id });
       } else if (r.role === "driver") {
-        if (!db.drivers.some(d => d.regId === r.id)) db.drivers.push({ id: "d" + Date.now(), name: r.name, phone: r.phone, regId: r.id });
+        if (!db.drivers.some(d => d.regId === r.id)) db.drivers.push({ id: "d" + Date.now(), name: r.name, subFee: MONTHLY_SUB_FEE, paid: true, regId: r.id });
       } else {
-        if (!db.customers.some(c => c.regId === r.id)) db.customers.push({ id: "c" + Date.now(), name: r.name, phone: r.phone, regId: r.id });
+        if (!db.members.some(m => m.regId === r.id)) db.members.push({ id: "m" + Date.now(), role: r.role, name: r.name, phone: r.phone, subFee: r.fee || 0, regId: r.id });
       }
     }
     save();
+    notify("تحديث الاشتراك", decision === "approved" ? "تمت الموافقة على الاشتراك." : "تم رفض الطلب.");
   };
 
   window.getGPS = function () {
@@ -435,6 +476,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const ex = cart.find(x => x.id === id);
     if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
     updateCart();
+    notify("السلة", `تمت إضافة ${p.name}`);
   };
 
   function updateCart() { document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0); }
@@ -443,7 +485,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const list = document.getElementById("cartList");
     list.innerHTML = cart.length ? cart.map((i, idx) => `<div class="order-item row"><div><b>${i.name}</b><br><small>${i.price} د.ل × ${i.qty}</small></div><button class="btn btn-red" type="button" onclick="delCart(${idx})">حذف</button></div>`).join("") : "<p>السلة فارغة</p>";
     const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    document.getElementById("cartTotal").textContent = (cart.length ? sub + FEE : 0) + " د.ل";
+    document.getElementById("cartTotal").textContent = (cart.length ? sub + DELIVERY_FEE : 0) + " د.ل";
     document.getElementById("cartModal").classList.add("open");
   };
   window.closeCart = function () { document.getElementById("cartModal").classList.remove("open"); };
@@ -452,24 +494,27 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.sendOrder = function () {
     if (!cart.length) { alert("أضف أصنافاً للسلة أولاً"); return; }
     const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const ordId = "ORD-" + String(Date.now()).slice(-5);
     db.orders.unshift({
-      id: "ORD-" + String(Date.now()).slice(-5),
+      id: ordId,
       storeId: cart[0].storeId,
       name: document.getElementById("cName").value.trim() || "زبون",
       phone: document.getElementById("cPhone").value.trim() || "غير محدد",
       addr: document.getElementById("cAddr").value.trim() || "حسب GPS",
       gps: { ...gps },
       payment: "كاش",
+      deliveryFee: DELIVERY_FEE,
       items: cart.map(x => ({ name: x.name, qty: x.qty })),
-      total: sub + FEE,
+      total: sub + DELIVERY_FEE,
       status: "جديد",
       driverId: null
     });
+    lastOrderCount = db.orders.length;
     cart = [];
     updateCart();
     save();
     closeCart();
-    alert("تم إرسال الطلب (الدفع كاش عند الاستلام)");
+    notify("تم إرسال الطلب", `رقم الطلب ${ordId} • الدفع كاش`);
   };
 
   window.addProduct = function (e) {
@@ -493,13 +538,17 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   };
 
   window.delProduct = function (id) { db.products = db.products.filter(p => p.id !== id); save(); };
-  window.setStatus = function (id, st) { const o = db.orders.find(x => x.id === id); if (o) { o.status = st; save(); } };
+  window.setStatus = function (id, st) {
+    const o = db.orders.find(x => x.id === id);
+    if (o) { o.status = st; save(); notify("حالة الطلب", `${id}: ${st}`); }
+  };
   window.takeOrder = function (id) {
     const o = db.orders.find(x => x.id === id);
     if (!o || o.driverId) return;
     o.driverId = document.getElementById("driverSelect").value;
     o.status = "في الطريق";
     save();
+    notify("تم قبول الطلب", `الطلب ${id} أصبح معك الآن.`);
   };
 
   window.unlockAdmin = function (e) {
@@ -543,10 +592,10 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   }
 
   function renderRegister() {
-    const pendingCount = db.registrations.filter(r => r.status === "pending").length;
-    const approvedCount = db.registrations.filter(r => r.status === "approved").length;
+    const pending = db.registrations.filter(r => r.status === "pending").length;
+    const approved = db.registrations.filter(r => r.status === "approved").length;
     document.getElementById("regStatusList").innerHTML =
-      `<div class="order-item"><small style="color:#475569">الأسماء والأرقام مخفية عن العامة لحماية الخصوصية. الطلبات قيد المراجعة: <b>${pendingCount}</b> • المعتمدة: <b>${approvedCount}</b></small></div>`;
+      `<div class="order-item"><small style="color:#475569">الأسماء والأرقام والرسوم مخفية عن العامة لحماية الخصوصية. قيد المراجعة: <b>${pending}</b> • المعتمدة: <b>${approved}</b></small></div>`;
   }
 
   function renderMerchant() {
@@ -569,52 +618,45 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const did = sel.value;
     const done = db.orders.filter(o => o.driverId === did && o.status === "تم التوصيل");
     document.getElementById("dCount").textContent = done.length;
-    document.getElementById("dEarn").textContent = (done.length * FEE) + " د.ل";
+    document.getElementById("dEarn").textContent = (done.length * DELIVERY_FEE) + " د.ل";
 
     document.getElementById("driverOrders").innerHTML = db.orders.length ? db.orders.map(o => {
       const km = o.gps ? distKm(gps.lat, gps.lng, o.gps.lat, o.gps.lng) : "—";
       const map = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : "#";
-      const isAssignedToMe = o.driverId === did;
+      const isMine = o.driverId === did;
       const isDelivered = o.status === "تم التوصيل";
-      const canSeeDetails = isAssignedToMe && !isDelivered;
+      const canSee = isMine && !isDelivered;
 
-      const labelTitle = canSeeDetails ? `${o.id} • ${o.name}` : `${o.id} • زبون مخفي`;
-      const detailsInfo = canSeeDetails
+      const title = canSee ? `${o.id} • ${o.name}` : `${o.id} • زبون مخفي`;
+      const details = canSee
         ? `<br><strong>هاتف الزبون:</strong> <a href="tel:${o.phone}">${o.phone}</a> • <strong>العنوان:</strong> ${o.addr}`
         : isDelivered
-          ? `<br><small style="color:#64748b">تم إخفاء رقم وبيانات الزبون بعد إتمام التوصيل</small>`
-          : `<br><small style="color:#64748b">رقم الزبون (${maskPhone(o.phone)}) والاسم والموقع مخفيون حتى قبول الطلب</small>`;
+          ? `<br><small style="color:#64748b">تم إخفاء بيانات الزبون بعد إتمام التوصيل</small>`
+          : `<br><small style="color:#64748b">اسم ورقم وموقع الزبون مخفيون حتى قبول الطلب</small>`;
 
-      const mapLink = canSeeDetails
-        ? `<a class="chip" href="${map}" target="_blank" rel="noopener noreferrer">خرائط جوجل</a>`
-        : "";
+      const mapLink = canSee ? `<a class="chip" href="${map}" target="_blank" rel="noopener noreferrer">خرائط جوجل</a>` : "";
+      const takeBtn = !o.driverId ? `<button class="btn btn-blue" type="button" onclick="takeOrder('${o.id}')">قبول الطلب</button>` : "";
+      const deliverBtn = isMine && !isDelivered ? `<button class="btn btn-green" type="button" onclick="setStatus('${o.id}','تم التوصيل')">تم التوصيل</button>` : "";
 
-      const takeBtn = !o.driverId
-        ? `<button class="btn btn-blue" type="button" onclick="takeOrder('${o.id}')">قبول الطلب</button>`
-        : "";
-
-      const deliverBtn = isAssignedToMe && !isDelivered
-        ? `<button class="btn btn-green" type="button" onclick="setStatus('${o.id}','تم التوصيل')">تم التوصيل</button>`
-        : "";
-
-      return `<div class="order-item"><div class="row"><b>${labelTitle}</b><span class="badge">${o.status}</span></div><small>كاش • ${o.total} د.ل • المسافة: ${km} كم${detailsInfo}</small><div class="row" style="margin-top:8px">${mapLink}${takeBtn}${deliverBtn}</div></div>`;
+      return `<div class="order-item"><div class="row"><b>${title}</b><span class="badge">${o.status}</span></div><small>كاش • ${o.total} د.ل • المسافة: ${km} كم${details}</small><div class="row" style="margin-top:8px">${mapLink}${takeBtn}${deliverBtn}</div></div>`;
     }).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
   }
 
   function renderAdmin() {
     if (!adminOk) return;
     const pending = db.registrations.filter(r => r.status === "pending");
+    const approvedSubs = db.registrations.filter(r => r.status === "approved" && (r.fee || 0) > 0);
+    const subTotal = approvedSubs.reduce((s, r) => s + (r.fee || MONTHLY_SUB_FEE), 0);
+
     document.getElementById("aPending").textContent = pending.length;
+    document.getElementById("aSubTotal").textContent = subTotal + " د.ل";
     document.getElementById("aOrders").textContent = db.orders.length;
-    document.getElementById("aStores").textContent = db.stores.length;
-    document.getElementById("aDrivers").textContent = db.drivers.length;
+    document.getElementById("aMembers").textContent = db.stores.length + db.drivers.length + db.members.length;
 
     document.getElementById("adminRegList").innerHTML = db.registrations.length ? db.registrations.map(r => {
       const st = r.status === "approved" ? '<span class="badge ok">مقبول</span>' : r.status === "rejected" ? '<span class="badge no">مرفوض</span>' : '<span class="badge wait">معلق</span>';
-      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role]} ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
-    }).join("") : "<small style='color:#64748b'>لا توجد طلبات تسجيل</small>";
-
-    document.getElementById("adminCustomers").innerHTML = db.customers.length ? db.customers.map(c => `<div class="order-item row"><b>${c.name}</b><small>${c.phone}</small></div>`).join("") : "<small style='color:#64748b'>لا يوجد زبائن معتمدون بعد</small>";
+      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role} (${r.fee || 0} د.ل) ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
+    }).join("") : "<small style='color:#64748b'>لا توجد طلبات اشتراك</small>";
 
     document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => {
       const drv = db.drivers.find(d => d.id === o.driverId);
