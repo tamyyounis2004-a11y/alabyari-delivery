@@ -70,7 +70,7 @@
     <div class="logo">أ</div>
     <div>
       <h1>نظام الأبياري للتوصيل</h1>
-      <small id="syncBadge">اشتراك 30 د.ل • إشعارات مفتوحة • جاري الاتصال...</small>
+      <small id="syncBadge">اشتراك المحلات 30 د.ل • الكابتن مجاني • جاري الاتصال...</small>
     </div>
   </div>
   <div class="top-actions">
@@ -89,7 +89,7 @@
       <p>تحديد الموقع بالـ GPS • الدفع كاش • خصوصية كاملة للجميع</p>
       <div class="row">
         <button class="btn btn-white" type="button" onclick="getGPS()">تحديد موقعي بالـ GPS</button>
-        <button class="btn btn-outline" type="button" onclick="go('register')">اشتراك / تسجيل (30 د.ل شهرياً)</button>
+        <button class="btn btn-outline" type="button" onclick="go('register')">اشتراك / تسجيل</button>
       </div>
       <div class="msg" id="gpsText">الموقع: الأبياري (افتراضي)</div>
     </div>
@@ -101,23 +101,23 @@
     </div>
   </section>
 
-  <!-- 2. تسجيل واشتراك شهري (30 د.ل) -->
+  <!-- 2. تسجيل واشتراك -->
   <section id="view-register" class="hidden">
     <form class="box" onsubmit="submitReg(event)">
-      <h3>تسجيل حساب واشتراك شهري (30 د.ل للمحلات وغيرها)</h3>
-      <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. الاشتراك الشهري للمحلات والكباتن والأنشطة: <strong>30 د.ل</strong>.</p>
+      <h3>تسجيل حساب واشتراك</h3>
+      <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. الاشتراك الشهري <strong>30 د.ل</strong> للمحلات والأنشطة الأخرى فقط، والكابتن بدون اشتراك شهري.</p>
       <div class="form-grid">
         <select id="regRole" required>
           <option value="merchant">صاحب متجر / مطعم (اشتراك 30 د.ل)</option>
-          <option value="driver">كابتن توصيل (اشتراك 30 د.ل)</option>
           <option value="other">نشاط / خدمة أخرى (اشتراك 30 د.ل)</option>
+          <option value="driver">كابتن توصيل (بدون اشتراك شهري)</option>
           <option value="customer">زبون</option>
         </select>
         <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
         <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
         <input id="regExtra" type="text" placeholder="اسم المتجر أو النشاط / المركبة" />
       </div>
-      <button class="btn btn-blue" style="margin-top:12px;width:100%" type="submit">إرسال طلب التسجيل والاشتراك</button>
+      <button class="btn btn-blue" style="margin-top:12px;width:100%" type="submit">إرسال طلب التسجيل</button>
     </form>
 
     <div class="box">
@@ -171,7 +171,7 @@
           <button class="btn btn-blue" type="button" onclick="getGPS()">موقعي</button>
         </div>
       </div>
-      <small style="color:#64748b">رقم واسم وموقع الزبون يظهرون لك فقط بعد قبول الطلب، ويختفون تلقائياً بعد «تم التوصيل».</small>
+      <small style="color:#64748b">بدون اشتراك شهري • رقم واسم وموقع الزبون يظهرون لك فقط بعد قبول الطلب، ويختفون تلقائياً بعد «تم التوصيل».</small>
     </div>
     <div class="stats">
       <div class="stat"><span>المسلّمة</span><b id="dCount">0</b></div>
@@ -203,7 +203,7 @@
       </div>
 
       <div class="box">
-        <h3>طلبات التسجيل والاشتراك (30 د.ل شهرياً)</h3>
+        <h3>طلبات التسجيل والاشتراك (30 د.ل للمحلات وغيرها)</h3>
         <div id="adminRegList"></div>
       </div>
 
@@ -258,7 +258,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
   const ADMIN_PASS_PLAIN = "091106051413112004";
   const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل"];
-  const ROLE_LABEL = { merchant: "متجر / مطعم", driver: "كابتن توصيل", other: "نشاط / خدمة", customer: "زبون" };
+  const ROLE_LABEL = { merchant: "متجر / مطعم", other: "نشاط / خدمة", driver: "كابتن توصيل", customer: "زبون" };
   const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#dbeafe"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#1d4ed8" font-size="24" font-family="Arial">الأبياري</text></svg>');
 
   const firebaseConfig = {
@@ -277,7 +277,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
   const SEED = {
     stores: [{ id: "s1", name: "مطعم الأبياري", subFee: MONTHLY_SUB_FEE, paid: true }],
-    drivers: [{ id: "d1", name: "كابتن سالم", subFee: MONTHLY_SUB_FEE, paid: true }],
+    drivers: [{ id: "d1", name: "كابتن سالم", subFee: 0, paid: true }],
     members: [],
     registrations: [],
     products: [
@@ -295,7 +295,6 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   let adminOk = false;
   let lastOrderCount = db.orders.length;
 
-  // إشعارات مفتوحة (داخل التطبيق + صوت + متصفح)
   function playBeep() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -364,9 +363,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     render();
     try {
       await setDoc(stateDocRef, db, { merge: false });
-      setSyncBadge("اشتراك 30 د.ل • متصل بالسحابة");
+      setSyncBadge("اشتراك المحلات 30 د.ل • متصل بالسحابة");
     } catch {
-      setSyncBadge("اشتراك 30 د.ل • وضع محلي مؤقت");
+      setSyncBadge("اشتراك المحلات 30 د.ل • وضع محلي مؤقت");
     }
   }
 
@@ -381,7 +380,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       } else {
         await setDoc(stateDocRef, db, { merge: false });
       }
-      setSyncBadge("اشتراك 30 د.ل • متصل بالسحابة");
+      setSyncBadge("اشتراك المحلات 30 د.ل • متصل بالسحابة");
       onSnapshot(stateDocRef, (docSnap) => {
         if (!docSnap.exists()) return;
         const nextDb = normalizeDb(docSnap.data());
@@ -394,7 +393,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
         render();
       });
     } catch {
-      setSyncBadge("اشتراك 30 د.ل • تحقق من قواعد Firestore");
+      setSyncBadge("اشتراك المحلات 30 د.ل • تحقق من قواعد Firestore");
     }
   }
 
@@ -414,12 +413,13 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const name = document.getElementById("regName").value.trim();
     const phone = document.getElementById("regPhone").value.trim();
     const extra = document.getElementById("regExtra").value.trim();
-    const fee = role === "customer" ? 0 : MONTHLY_SUB_FEE;
+    const hasSub = role === "merchant" || role === "other";
+    const fee = hasSub ? MONTHLY_SUB_FEE : 0;
     db.registrations.unshift({
       id: "REG-" + String(Date.now()).slice(-5),
       role, name, phone, extra,
       fee,
-      paid: fee > 0,
+      paid: hasSub,
       status: "pending",
       createdAt: new Date().toLocaleString("ar-LY")
     });
@@ -437,13 +437,13 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
         const storeName = r.extra ? `${r.extra}` : `متجر ${r.name}`;
         if (!db.stores.some(s => s.regId === r.id)) db.stores.push({ id: "s" + Date.now(), name: storeName, subFee: MONTHLY_SUB_FEE, paid: true, regId: r.id });
       } else if (r.role === "driver") {
-        if (!db.drivers.some(d => d.regId === r.id)) db.drivers.push({ id: "d" + Date.now(), name: r.name, subFee: MONTHLY_SUB_FEE, paid: true, regId: r.id });
+        if (!db.drivers.some(d => d.regId === r.id)) db.drivers.push({ id: "d" + Date.now(), name: r.name, subFee: 0, paid: true, regId: r.id });
       } else {
         if (!db.members.some(m => m.regId === r.id)) db.members.push({ id: "m" + Date.now(), role: r.role, name: r.name, phone: r.phone, subFee: r.fee || 0, regId: r.id });
       }
     }
     save();
-    notify("تحديث الاشتراك", decision === "approved" ? "تمت الموافقة على الاشتراك." : "تم رفض الطلب.");
+    notify("تحديث الطلب", decision === "approved" ? "تمت الموافقة." : "تم رفض الطلب.");
   };
 
   window.getGPS = function () {
@@ -655,7 +655,8 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
     document.getElementById("adminRegList").innerHTML = db.registrations.length ? db.registrations.map(r => {
       const st = r.status === "approved" ? '<span class="badge ok">مقبول</span>' : r.status === "rejected" ? '<span class="badge no">مرفوض</span>' : '<span class="badge wait">معلق</span>';
-      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role} (${r.fee || 0} د.ل) ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
+      const feeText = (r.fee || 0) > 0 ? `${r.fee} د.ل شهرياً` : "بدون اشتراك شهري";
+      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role} (${feeText}) ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
     }).join("") : "<small style='color:#64748b'>لا توجد طلبات اشتراك</small>";
 
     document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => {
