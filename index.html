@@ -43,7 +43,6 @@
             -webkit-tap-highlight-color: transparent;
             padding-bottom: env(safe-area-inset-bottom);
         }
-        /* إخفاء شريط التمرير مع إبقاء الوظيفة */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -51,7 +50,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* حركات ناعمة */
         .fade-in {
             animation: fadeIn 0.25s ease-in-out;
         }
@@ -66,7 +64,7 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-    <!-- حاوية الإشعارات (Toast) بديلة عن alert -->
+    <!-- حاوية الإشعارات (Toast) -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md space-y-2 pointer-events-none"></div>
 
     <!-- نافذة التأكيد / الرسائل المخصصة (Modal) -->
@@ -113,60 +111,79 @@
         <!-- حاوية الشاشات الديناميكية -->
         <main id="main-content" class="flex-1 overflow-y-auto p-4 pb-safe"></main>
 
-        <!-- شريط التنقل السفلي (يتغير حسب دور المستخدم) -->
+        <!-- شريط التنقل السفلي -->
         <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-slate-200 z-40 px-2 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"></nav>
     </div>
 
-    <!-- استيراد Firebase وكتابة منطق التطبيق بالكامل -->
+    <!-- استيراد Firebase ومنطق التطبيق -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
             getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, 
             collection, onSnapshot, getDocs 
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // إعدادات Firebase من البيئة المحيطة
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'al-abyari-default';
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        // ============================================================
+        // ضعي بيانات مشروعك من Firebase Console هنا:
+        // (Project settings -> Your apps -> firebaseConfig)
+        // ============================================================
+        const appId = 'al-abyari-default';
+        const firebaseConfig = {
+            apiKey: "ضع_API_KEY_هنا",
+            authDomain: "ضع_AUTH_DOMAIN_هنا",
+            projectId: "ضع_PROJECT_ID_هنا",
+            storageBucket: "ضع_STORAGE_BUCKET_هنا",
+            messagingSenderId: "ضع_MESSAGING_SENDER_ID_هنا",
+            appId: "ضع_APP_ID_هنا"
+        };
 
-        // المسار العام للبيانات (RULE 1)
+        const isConfigPlaceholder = !firebaseConfig.apiKey || firebaseConfig.apiKey.includes("ضع_");
+        let app = null, auth = null, db = null;
+
+        if (!isConfigPlaceholder) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } catch (e) {
+                console.error("Firebase init failed:", e);
+            }
+        }
+
         const baseCollection = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
         const baseDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
 
-        // حالة التطبيق العالمية (Global State)
+        // حالة التطبيق العالمية
         window.state = {
-            fbUser: null,          // مستخدم Firebase Auth
-            currentUser: null,     // بروفايل المستخدم المسجل في النظام (customer/store/captain/admin)
-            activeTab: 'home',     // التبويب الحالي
-            users: [],             // جميع المستخدمين
-            stores: [],            // المحلات والمطاعم
-            products: [],          // المنتجات والوجبات
-            orders: [],            // الطلبات
-            settings: {            // الإعدادات العامة للتسعير
+            fbUser: null,
+            currentUser: null,
+            activeTab: 'home',
+            users: [],
+            stores: [],
+            products: [],
+            orders: [],
+            settings: {
                 baseFee: 5,
                 perKmFee: 1.5,
                 defaultCommission: 10,
                 currency: 'د.ل'
             },
-            adminConfig: {         // إعدادات الرمز السري للوحة المالك
+            adminConfig: {
                 adminPin: '0911060514'
             },
-            isAdminUnlocked: false, // حالة فتح قفل لوحة المالك
-            cart: [],              // سلة المشتريات { product, store, qty }
-            selectedStoreId: null, // المحل المختار للعرض
+            isAdminUnlocked: false,
+            cart: [],
+            selectedStoreId: null,
             selectedCategory: 'الكل',
             searchQuery: '',
-            customerLocation: {    // موقع الزبون الافتراضي (بنغازي)
+            customerLocation: {
                 lat: 32.1194,
                 lng: 20.0868,
                 address: 'بنغازي - وسط المدينة (حدد موقعك عبر GPS)'
             },
-            authMode: 'login',     // login أو register
-            authRole: 'customer'   // الدور المختار في شاشة التسجيل/الدخول
+            authMode: 'login',
+            authRole: 'customer'
         };
 
         // أدوات مساعدة للواجهة
@@ -192,7 +209,7 @@
                 el.style.opacity = '0';
                 el.style.transition = 'opacity 0.3s ease';
                 setTimeout(() => el.remove(), 300);
-            }, 3200);
+            }, 3500);
         };
 
         window.openModal = (title, bodyHtml, actionsHtml = '') => {
@@ -211,7 +228,7 @@
             modal.classList.remove('flex');
         };
 
-        // حساب المسافة بالكيلومتر (Haversine formula)
+        // حساب المسافة بالكيلومتر
         window.calculateDistanceKm = (lat1, lon1, lat2, lon2) => {
             if (!lat1 || !lon1 || !lat2 || !lon2) return 2.5;
             const R = 6371;
@@ -224,7 +241,6 @@
             return Math.max(0.5, +(R * c).toFixed(1));
         };
 
-        // حساب سعر التوصيل
         window.calculateDeliveryFee = (store) => {
             const s = window.state.settings;
             const dist = window.calculateDistanceKm(
@@ -237,11 +253,10 @@
             return { distance: dist, fee: Math.round(fee) };
         };
 
-        // تهيئة البيانات الأولية (Seed Data) في حال كانت قاعدة البيانات فارغة
+        // تهيئة البيانات الأولية
         async function seedInitialDataIfNeeded() {
-            if (!window.state.fbUser) return;
+            if (!window.state.fbUser || !db) return;
             try {
-                // 1. الإعدادات
                 const settingsSnap = await getDoc(baseDoc('settings', 'general'));
                 if (!settingsSnap.exists()) {
                     await setDoc(baseDoc('settings', 'general'), {
@@ -252,7 +267,6 @@
                     });
                 }
 
-                // 1.5 إعدادات الرمز السري للوحة الإدارة
                 const adminConfigSnap = await getDoc(baseDoc('settings', 'adminConfig'));
                 if (!adminConfigSnap.exists()) {
                     await setDoc(baseDoc('settings', 'adminConfig'), {
@@ -260,7 +274,6 @@
                     });
                 }
 
-                // 2. المحلات والمنتجات
                 const storesSnap = await getDocs(baseCollection('stores'));
                 if (storesSnap.empty) {
                     const s1Ref = await addDoc(baseCollection('stores'), {
@@ -300,7 +313,6 @@
                         deliveryTime: '15-25 دقيقة'
                     });
 
-                    // منتجات افتراضية
                     const seedProducts = [
                         { storeId: s1Ref.id, name: 'وجبة مشويات مشكلة (نفر)', price: 35, available: true, desc: 'شيش طاووق، كباب، ريش، مع رز وسلطة' },
                         { storeId: s1Ref.id, name: 'شاورما عربي دجاج', price: 15, available: true, desc: 'مع بطاطس ومخلل وثومية' },
@@ -320,9 +332,9 @@
             }
         }
 
-        // الاستماع اللحظي للبيانات (Real-time Firestore)
+        // الاستماع اللحظي للبيانات
         function setupListeners() {
-            if (!window.state.fbUser) return;
+            if (!window.state.fbUser || !db) return;
 
             onSnapshot(baseDoc('settings', 'general'), (snap) => {
                 if (snap.exists()) {
@@ -359,1337 +371,22 @@
 
             onSnapshot(baseCollection('orders'), (snap) => {
                 const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                // ترتيب في الذاكرة (RULE 2: no orderBy)
                 list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 window.state.orders = list;
                 renderApp();
             }, (err) => console.error("Orders listener error:", err));
         }
 
-        // بدء المصادقة (RULE 3)
+        // بدء التشغيل
         async function initApp() {
             try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    window.state.fbUser = cred.user;
+                if (isConfigPlaceholder || !auth || !db) {
+                    showToast("التطبيق فتح بنجاح! ضعي مفاتيح firebaseConfig لربط قاعدة البيانات.", "warning");
                 } else {
                     const cred = await signInAnonymously(auth);
                     window.state.fbUser = cred.user;
-                }
-                await seedInitialDataIfNeeded();
-                setupListeners();
-            } catch (err) {
-                console.error("Auth init error:", err);
-                showToast("حدث خطأ في الاتصال بقاعدة البيانات", "error");
-            } finally {
-                document.getElementById('loading-screen').classList.add('hidden');
-                document.getElementById('app').classList.remove('hidden');
-                renderApp();
-            }
-        }
-
-        // --- دوال المصادقة الداخلية (تسجيل الدخول / إنشاء حساب / اختيار الدور) ---
-        window.switchAuthMode = (mode) => {
-            window.state.authMode = mode;
-            renderApp();
-        };
-
-        window.setAuthRole = (role) => {
-            window.state.authRole = role;
-            renderApp();
-        };
-
-        window.handleAuthSubmit = async (e) => {
-            e.preventDefault();
-            if (!window.state.fbUser) return;
-            const form = e.target;
-            const phone = form.phone.value.trim();
-            const password = form.password.value.trim();
-
-            if (!phone || !password) {
-                showToast("الرجاء إدخال رقم الهاتف وكلمة المرور", "warning");
-                return;
-            }
-
-            if (window.state.authMode === 'login') {
-                const user = window.state.users.find(u => u.phone === phone && u.password === password);
-                if (!user) {
-                    showToast("رقم الهاتف أو كلمة المرور غير صحيحة", "error");
-                    return;
-                }
-                if (user.isActive === false) {
-                    showToast("هذا الحساب موقوف حالياً من قبل الإدارة", "error");
-                    return;
-                }
-                window.state.currentUser = user;
-                window.state.activeTab = getDefaultTabForRole(user.role);
-                if (user.role === 'admin') {
-                    window.state.isAdminUnlocked = false;
-                }
-                showToast(`مرحباً بك، ${user.name}`);
-                renderApp();
-            } else {
-                const role = window.state.authRole || 'customer';
-                if (window.state.users.some(u => u.phone === phone)) {
-                    showToast("رقم الهاتف مسجل مسبقاً، قم بتسجيل الدخول", "warning");
-                    return;
-                }
-                try {
-                    let name = form.name ? form.name.value.trim() : '';
-                    let storeId = '';
-                    let vehicleType = '';
-
-                    if (role === 'store') {
-                        const storeName = form.storeName ? form.storeName.value.trim() : '';
-                        const category = form.category ? form.category.value : 'مطاعم';
-                        const address = form.address ? form.address.value.trim() : 'بنغازي';
-                        if (!storeName) {
-                            showToast("الرجاء إدخال اسم المحل أو الكافيه", "warning");
-                            return;
-                        }
-                        if (!name) name = storeName;
-                        const storeRef = await addDoc(baseCollection('stores'), {
-                            name: storeName,
-                            category,
-                            phone,
-                            commission: Number(window.state.settings.defaultCommission || 10),
-                            address,
-                            lat: 32.1194,
-                            lng: 20.0868,
-                            isOpen: true,
-                            rating: 5.0,
-                            deliveryTime: '25-35 دقيقة',
-                            createdAt: Date.now()
-                        });
-                        storeId = storeRef.id;
-                    } else if (role === 'captain') {
-                        vehicleType = form.vehicleType ? form.vehicleType.value : 'سيارة';
-                        if (!name) {
-                            showToast("الرجاء إدخال الاسم الكامل", "warning");
-                            return;
-                        }
-                    } else {
-                        if (!name) {
-                            showToast("الرجاء إدخال الاسم الكامل", "warning");
-                            return;
-                        }
-                    }
-
-                    const newUser = {
-                        name,
-                        phone,
-                        password,
-                        role,
-                        storeId,
-                        vehicleType,
-                        isActive: true,
-                        createdAt: Date.now()
-                    };
-                    const ref = await addDoc(baseCollection('users'), newUser);
-                    window.state.currentUser = { id: ref.id, ...newUser };
-                    window.state.activeTab = getDefaultTabForRole(role);
-                    showToast("تم إنشاء حسابك بنجاح!");
-                    renderApp();
-                } catch (err) {
-                    console.error("Register error:", err);
-                    showToast("تعذر إنشاء الحساب", "error");
-                }
-            }
-        };
-
-        // دخول سريع للتجربة لكل لوحة
-        window.quickDemoLogin = async (role) => {
-            if (!window.state.fbUser) return;
-            const roleNames = {
-                customer: 'زبون الأبياري',
-                store: 'صاحب مطعم الأبياري',
-                captain: 'كابتن التوصيل أحمد',
-                admin: 'إدارة الأبياري (المالك)'
-            };
-            const existing = window.state.users.find(u => u.role === role);
-            if (existing) {
-                window.state.currentUser = existing;
-                window.state.activeTab = getDefaultTabForRole(role);
-                if (role === 'admin') {
-                    window.state.isAdminUnlocked = false;
-                }
-                showToast(`تم الدخول كـ: ${existing.name}`);
-                renderApp();
-                return;
-            }
-            const firstStore = window.state.stores[0];
-            const demoUser = {
-                name: roleNames[role],
-                phone: role === 'admin' ? '0910000000' : role === 'store' ? '0911111111' : role === 'captain' ? '0912222222' : '0913333333',
-                password: '123',
-                role,
-                storeId: role === 'store' && firstStore ? firstStore.id : '',
-                createdAt: Date.now()
-            };
-            const ref = await addDoc(baseCollection('users'), demoUser);
-            window.state.currentUser = { id: ref.id, ...demoUser };
-            window.state.activeTab = getDefaultTabForRole(role);
-            if (role === 'admin') {
-                window.state.isAdminUnlocked = false;
-            }
-            showToast(`تم الدخول كـ: ${demoUser.name}`);
-            renderApp();
-        };
-
-        window.handleLogout = () => {
-            window.state.currentUser = null;
-            window.state.isAdminUnlocked = false;
-            window.state.cart = [];
-            window.state.selectedStoreId = null;
-            showToast("تم تسجيل الخروج بنجاح", "info");
-            renderApp();
-        };
-
-        // --- دوال قفل الرمز السري للوحة المالك ---
-        window.verifyAdminPin = async (e) => {
-            e.preventDefault();
-            const pinInput = document.getElementById('admin-pin-input');
-            const enteredPin = pinInput ? pinInput.value.trim() : '';
-            if (!enteredPin) {
-                showToast("الرجاء إدخال الرمز السري", "warning");
-                return;
-            }
-            try {
-                // التحقق المباشر من قاعدة البيانات لضمان التزامن
-                const snap = await getDoc(baseDoc('settings', 'adminConfig'));
-                const storedPin = snap.exists() && snap.data().adminPin ? String(snap.data().adminPin) : String(window.state.adminConfig.adminPin || '0911060514');
-                if (enteredPin === storedPin) {
-                    window.state.isAdminUnlocked = true;
-                    showToast("تم فتح لوحة تحكم المالك بنجاح");
-                    renderApp();
-                } else {
-                    showToast("الرمز السري غير صحيح! حاول مرة أخرى.", "error");
-                    if (pinInput) {
-                        pinInput.value = '';
-                        pinInput.focus();
-                    }
+                    await seedInitialDataIfNeeded();
+                    setupListeners();
                 }
             } catch (err) {
-                showToast("حدث خطأ أثناء التحقق من الرمز السري", "error");
-            }
-        };
-
-        window.lockAdminPanel = () => {
-            window.state.isAdminUnlocked = false;
-            showToast("تم قفل لوحة التحكم بنجاح", "info");
-            renderApp();
-        };
-
-        window.changeAdminPin = async (e) => {
-            e.preventDefault();
-            const f = e.target;
-            const newPin = f.newPin.value.trim();
-            const confirmPin = f.confirmPin.value.trim();
-            if (newPin.length < 4) {
-                showToast("الرمز السري يجب أن يكون 4 أرقام أو أحرف على الأقل", "warning");
-                return;
-            }
-            if (newPin !== confirmPin) {
-                showToast("الرمز السري غير متطابق", "error");
-                return;
-            }
-            try {
-                await setDoc(baseDoc('settings', 'adminConfig'), { adminPin: newPin }, { merge: true });
-                window.state.adminConfig.adminPin = newPin;
-                f.reset();
-                showToast("تم تغيير الرمز السري للوحة التحكم بنجاح!");
-            } catch (err) {
-                showToast("تعذر حفظ الرمز السري الجديد", "error");
-            }
-        };
-
-        function getDefaultTabForRole(role) {
-            if (role === 'store') return 'store_orders';
-            if (role === 'captain') return 'captain_orders';
-            if (role === 'admin') return 'admin_dashboard';
-            return 'customer_home';
-        }
-
-        window.setTab = (tab) => {
-            window.state.activeTab = tab;
-            window.state.selectedStoreId = null;
-            renderApp();
-        };
-
-        // --- دوال الزبون (Customer Functions) ---
-        window.openStore = (storeId) => {
-            window.state.selectedStoreId = storeId;
-            renderApp();
-        };
-
-        window.setCategory = (cat) => {
-            window.state.selectedCategory = cat;
-            renderApp();
-        };
-
-        window.onSearchInput = (val) => {
-            window.state.searchQuery = val;
-            renderApp();
-        };
-
-        window.addToCart = (productId) => {
-            const product = window.state.products.find(p => p.id === productId);
-            const store = window.state.stores.find(s => s.id === product?.storeId);
-            if (!product || !store) return;
-
-            if (window.state.cart.length > 0 && window.state.cart[0].store.id !== store.id) {
-                openModal(
-                    "سلة المشتريات",
-                    "لديك منتجات من محل آخر في السلة. هل تريد إفراغ السلة والبدء من هذا المحل؟",
-                    `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">إلغاء</button>
-                     <button onclick="clearAndAdd('${productId}')" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">نعم، أضف</button>`
-                );
-                return;
-            }
-            const existing = window.state.cart.find(item => item.product.id === productId);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                window.state.cart.push({ product, store, qty: 1 });
-            }
-            showToast(`تمت إضافة "${product.name}" للسلة`);
-            renderApp();
-        };
-
-        window.clearAndAdd = (productId) => {
-            window.state.cart = [];
-            closeModal();
-            window.addToCart(productId);
-        };
-
-        window.updateCartQty = (productId, delta) => {
-            const idx = window.state.cart.findIndex(i => i.product.id === productId);
-            if (idx === -1) return;
-            window.state.cart[idx].qty += delta;
-            if (window.state.cart[idx].qty <= 0) {
-                window.state.cart.splice(idx, 1);
-            }
-            renderApp();
-        };
-
-        window.detectGPSLocation = () => {
-            if (!navigator.geolocation) {
-                showToast("متصفحك لا يدعم تحديد الموقع GPS", "error");
-                return;
-            }
-            showToast("جاري تحديد موقعك عبر GPS...", "info");
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    window.state.customerLocation.lat = +pos.coords.latitude.toFixed(6);
-                    window.state.customerLocation.lng = +pos.coords.longitude.toFixed(6);
-                    window.state.customerLocation.address = `إحداثيات GPS: ${window.state.customerLocation.lat}, ${window.state.customerLocation.lng}`;
-                    showToast("تم تحديد موقعك بنجاح!");
-                    renderApp();
-                },
-                () => {
-                    showToast("تعذر الوصول للـ GPS، يمكنك تعديل العنوان يدوياً", "warning");
-                },
-                { enableHighAccuracy: true, timeout: 8000 }
-            );
-        };
-
-        window.updateManualAddress = (val) => {
-            window.state.customerLocation.address = val;
-        };
-
-        window.placeOrder = async () => {
-            if (!window.state.fbUser || !window.state.currentUser) return;
-            if (window.state.cart.length === 0) return;
-
-            const store = window.state.cart[0].store;
-            const subtotal = window.state.cart.reduce((sum, i) => sum + (Number(i.product.price) * i.qty), 0);
-            const { distance, fee } = window.calculateDeliveryFee(store);
-            const commissionRate = Number(store.commission ?? window.state.settings.defaultCommission);
-            const commissionAmount = +((subtotal * commissionRate) / 100).toFixed(2);
-            const total = subtotal + fee;
-
-            const notesEl = document.getElementById('order-notes');
-            const notes = notesEl ? notesEl.value.trim() : '';
-
-            const orderData = {
-                customerId: window.state.currentUser.id,
-                customerName: window.state.currentUser.name,
-                customerPhone: window.state.currentUser.phone,
-                customerLocation: { ...window.state.customerLocation },
-                storeId: store.id,
-                storeName: store.name,
-                storeLocation: { lat: store.lat, lng: store.lng, address: store.address || '' },
-                items: window.state.cart.map(i => ({
-                    productId: i.product.id,
-                    name: i.product.name,
-                    price: Number(i.product.price),
-                    qty: i.qty
-                })),
-                subtotal,
-                distanceKm: distance,
-                deliveryFee: fee,
-                commissionRate,
-                commissionAmount,
-                total,
-                paymentMethod: 'كاش عند الاستلام',
-                status: 'pending', // pending -> accepted -> preparing -> ready -> assigned -> picked_up -> delivered -> rejected
-                captainId: '',
-                captainName: '',
-                notes,
-                createdAt: Date.now()
-            };
-
-            try {
-                await addDoc(baseCollection('orders'), orderData);
-                window.state.cart = [];
-                window.state.activeTab = 'customer_orders';
-                showToast("تم إرسال طلبك بنجاح! يمكنك متابعته الآن.");
-                renderApp();
-            } catch (err) {
-                showToast("حدث خطأ أثناء إرسال الطلب", "error");
-            }
-        };
-
-        // --- دوال تحديث حالة الطلبات ---
-        window.updateOrderStatus = async (orderId, newStatus, extra = {}) => {
-            if (!window.state.fbUser) return;
-            try {
-                await updateDoc(baseDoc('orders', orderId), { status: newStatus, ...extra });
-                showToast("تم تحديث حالة الطلب");
-            } catch (err) {
-                showToast("فشل تحديث حالة الطلب", "error");
-            }
-        };
-
-        window.assignOrderToCaptain = async (orderId, captainId) => {
-            const cap = window.state.users.find(u => u.id === captainId);
-            if (!cap) return;
-            await window.updateOrderStatus(orderId, 'assigned', { captainId: cap.id, captainName: cap.name });
-        };
-
-        // --- دوال إدارة المنتجات (المحل أو الأدمن) ---
-        window.saveProduct = async (e, storeId) => {
-            e.preventDefault();
-            if (!window.state.fbUser) return;
-            const form = e.target;
-            const name = form.name.value.trim();
-            const price = Number(form.price.value);
-            const desc = form.desc.value.trim();
-            if (!name || price <= 0) {
-                showToast("أدخل اسماً وسعراً صحيحاً", "warning");
-                return;
-            }
-            await addDoc(baseCollection('products'), {
-                storeId,
-                name,
-                price,
-                desc,
-                available: true
-            });
-            form.reset();
-            showToast("تمت إضافة المنتج بنجاح");
-        };
-
-        window.toggleProductAvailability = async (productId, current) => {
-            await updateDoc(baseDoc('products', productId), { available: !current });
-            showToast("تم تحديث حالة التوفر");
-        };
-
-        window.promptEditProductPrice = (productId, currentPrice, name) => {
-            openModal(
-                `تعديل سعر: ${name}`,
-                `<input id="edit-price-input" type="number" step="0.5" value="${currentPrice}" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold text-lg focus:outline-none focus:border-brand-500">`,
-                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">إلغاء</button>
-                 <button onclick="confirmEditProductPrice('${productId}')" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">حفظ السعر</button>`
-            );
-        };
-
-        window.confirmEditProductPrice = async (productId) => {
-            const val = Number(document.getElementById('edit-price-input').value);
-            if (val <= 0) return;
-            await updateDoc(baseDoc('products', productId), { price: val });
-            closeModal();
-            showToast("تم تعديل السعر بنجاح");
-        };
-
-        window.deleteProduct = async (productId) => {
-            await deleteDoc(baseDoc('products', productId));
-            showToast("تم حذف المنتج", "info");
-        };
-
-        // --- دوال الأدمن ---
-        window.saveNewStore = async (e) => {
-            e.preventDefault();
-            const f = e.target;
-            await addDoc(baseCollection('stores'), {
-                name: f.name.value.trim(),
-                category: f.category.value,
-                phone: f.phone.value.trim(),
-                commission: Number(f.commission.value),
-                address: f.address.value.trim(),
-                lat: Number(f.lat.value) || 32.1194,
-                lng: Number(f.lng.value) || 20.0868,
-                isOpen: true,
-                rating: 5.0,
-                deliveryTime: '25-35 دقيقة'
-            });
-            f.reset();
-            showToast("تمت إضافة المحل بنجاح");
-        };
-
-        window.toggleStoreOpen = async (storeId, isOpen) => {
-            await updateDoc(baseDoc('stores', storeId), { isOpen: !isOpen });
-            showToast("تم تحديث حالة المحل");
-        };
-
-        window.deleteStore = async (storeId) => {
-            await deleteDoc(baseDoc('stores', storeId));
-            showToast("تم حذف المحل", "info");
-        };
-
-        window.toggleUserActive = async (userId, currentActive) => {
-            await updateDoc(baseDoc('users', userId), { isActive: !currentActive });
-            showToast("تم تحديث حالة الحساب");
-        };
-
-        window.promptEditStoreCommission = (storeId, currentComm, name) => {
-            openModal(
-                `تعديل عمولة: ${name}`,
-                `<input id="edit-comm-input" type="number" step="0.5" value="${currentComm}" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold text-lg focus:outline-none focus:border-brand-500">`,
-                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">إلغاء</button>
-                 <button onclick="confirmEditStoreCommission('${storeId}')" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">حفظ النسبة</button>`
-            );
-        };
-
-        window.confirmEditStoreCommission = async (storeId) => {
-            const val = Number(document.getElementById('edit-comm-input').value);
-            if (isNaN(val) || val < 0) return;
-            await updateDoc(baseDoc('stores', storeId), { commission: val });
-            closeModal();
-            showToast("تم تحديث عمولة المحل بنجاح");
-        };
-
-        window.saveGlobalSettings = async (e) => {
-            e.preventDefault();
-            const f = e.target;
-            await setDoc(baseDoc('settings', 'general'), {
-                baseFee: Number(f.baseFee.value),
-                perKmFee: Number(f.perKmFee.value),
-                defaultCommission: Number(f.defaultCommission.value),
-                currency: 'د.ل'
-            });
-            showToast("تم حفظ إعدادات التسعير والعمولة بنجاح");
-        };
-
-        // ترجمة حالات الطلب
-        const STATUS_MAP = {
-            pending: { label: 'قيد الانتظار', color: 'bg-amber-100 text-amber-800' },
-            accepted: { label: 'تم القبول من المحل', color: 'bg-blue-100 text-blue-800' },
-            preparing: { label: 'جاري التحضير', color: 'bg-indigo-100 text-indigo-800' },
-            ready: { label: 'جاهز للاستلام', color: 'bg-purple-100 text-purple-800' },
-            assigned: { label: 'تم التعيين لكابتن', color: 'bg-cyan-100 text-cyan-800' },
-            picked_up: { label: 'في الطريق إليك', color: 'bg-orange-100 text-orange-800' },
-            delivered: { label: 'تم التوصيل', color: 'bg-emerald-100 text-emerald-800' },
-            rejected: { label: 'مرفوض', color: 'bg-red-100 text-red-800' }
-        };
-
-        // ============================================================
-        // واجهات العرض (Render Functions)
-        // ============================================================
-        function renderAuthScreen() {
-            const isLogin = window.state.authMode === 'login';
-            const role = window.state.authRole || 'customer';
-            const roleButtons = [
-                { id: 'customer', label: 'زبون', icon: 'ph-user' },
-                { id: 'store', label: 'محل / كافيه', icon: 'ph-storefront' },
-                { id: 'captain', label: 'مندوب توصيل', icon: 'ph-moped-front' }
-            ];
-
-            return `
-                <div class="fade-in py-4">
-                    <div class="text-center mb-5">
-                        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 mb-3">
-                            <i class="ph-fill ph-moped-front text-3xl"></i>
-                        </div>
-                        <h2 class="text-2xl font-extrabold text-slate-900">أهلاً بك في الأبياري</h2>
-                        <p class="text-sm text-slate-500 mt-1">أسرع خدمة توصيل في مدينتك — الدفع كاش عند الاستلام</p>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
-                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl mb-4">
-                            <button onclick="switchAuthMode('login')" class="py-2.5 rounded-xl text-sm font-bold transition ${isLogin ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-500'}">تسجيل الدخول</button>
-                            <button onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-sm font-bold transition ${!isLogin ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-500'}">إنشاء حساب جديد</button>
-                        </div>
-
-                        ${!isLogin ? `
-                            <p class="text-xs font-bold text-slate-500 mb-2">اختر نوع حسابك للتسجيل:</p>
-                            <div class="grid grid-cols-3 gap-2 mb-4">
-                                ${roleButtons.map(b => `
-                                    <button type="button" onclick="setAuthRole('${b.id}')" class="py-2.5 px-1 rounded-xl border text-center transition flex flex-col items-center gap-1 ${role === b.id ? 'border-brand-500 bg-brand-50 text-brand-700 font-extrabold' : 'border-slate-200 bg-slate-50 text-slate-600 font-bold'}">
-                                        <i class="ph-fill ${b.icon} text-xl"></i>
-                                        <span class="text-[11px]">${b.label}</span>
-                                    </button>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-
-                        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
-                            ${!isLogin && role === 'store' ? `
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم المحل أو الكافيه</label>
-                                    <input name="storeName" type="text" required placeholder="مثال: كافيه الأبياري" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">التصنيف</label>
-                                    <select name="category" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm font-bold">
-                                        <option value="مطاعم">مطاعم</option>
-                                        <option value="مقاهي">مقاهي وكافيهات</option>
-                                        <option value="سوبرماركت">سوبرماركت</option>
-                                        <option value="صيدليات">صيدليات</option>
-                                        <option value="أخرى">محلات أخرى</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">الموقع / العنوان</label>
-                                    <input name="address" type="text" required placeholder="مثال: شارع فينيسيا، بنغازي" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm">
-                                </div>
-                            ` : ''}
-
-                            ${!isLogin && role !== 'store' ? `
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">الاسم الكامل</label>
-                                    <input name="name" type="text" required placeholder="مثال: محمد علي" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm">
-                                </div>
-                            ` : ''}
-
-                            ${!isLogin && role === 'captain' ? `
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">نوع المركبة</label>
-                                    <select name="vehicleType" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm font-bold">
-                                        <option value="سيارة">سيارة</option>
-                                        <option value="دراجة نارية">دراجة نارية</option>
-                                    </select>
-                                </div>
-                            ` : ''}
-
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف</label>
-                                <input name="phone" type="tel" required placeholder="09X XXX XXXX" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
-                                <input name="password" type="password" required placeholder="••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 text-sm">
-                            </div>
-                            <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-sm shadow-lg shadow-brand-500/25 transition active:scale-[0.98]">
-                                ${isLogin ? 'دخول' : 'إنشاء الحساب والدخول'}
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- دخول سريع لتجربة اللوحات + زر لوحة المالك -->
-                    <div class="mt-6">
-                        <p class="text-xs font-bold text-slate-500 text-center mb-3">دخول سريع:</p>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="quickDemoLogin('customer')" class="p-3 rounded-2xl bg-white border border-slate-200 hover:border-brand-500 flex items-center gap-2 text-right transition shadow-sm">
-                                <span class="w-9 h-9 rounded-xl bg-orange-100 text-brand-600 flex items-center justify-center"><i class="ph-fill ph-user text-lg"></i></span>
-                                <span class="text-xs font-bold">لوحة الزبون</span>
-                            </button>
-                            <button onclick="quickDemoLogin('store')" class="p-3 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 flex items-center gap-2 text-right transition shadow-sm">
-                                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="ph-fill ph-storefront text-lg"></i></span>
-                                <span class="text-xs font-bold">لوحة المحلات</span>
-                            </button>
-                            <button onclick="quickDemoLogin('captain')" class="p-3 rounded-2xl bg-white border border-slate-200 hover:border-blue-500 flex items-center gap-2 text-right transition shadow-sm">
-                                <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><i class="ph-fill ph-moped-front text-lg"></i></span>
-                                <span class="text-xs font-bold">لوحة الكابتن</span>
-                            </button>
-                            <button onclick="quickDemoLogin('admin')" class="p-3 rounded-2xl bg-slate-900 border border-slate-900 hover:bg-slate-800 text-white flex items-center gap-2 text-right transition shadow-sm">
-                                <span class="w-9 h-9 rounded-xl bg-white/15 text-white flex items-center justify-center"><i class="ph-fill ph-lock-key text-lg"></i></span>
-                                <span class="text-xs font-bold">لوحة المالك</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // --- لوحة الزبون ---
-        function renderCustomerView() {
-            const tab = window.state.activeTab;
-
-            // عرض تفاصيل محل معين ومنتجاته
-            if (window.state.selectedStoreId) {
-                const store = window.state.stores.find(s => s.id === window.state.selectedStoreId);
-                if (!store) return `<p>المحل غير موجود</p>`;
-                const products = window.state.products.filter(p => p.storeId === store.id);
-                const { distance, fee } = window.calculateDeliveryFee(store);
-
-                return `
-                    <div class="fade-in space-y-4">
-                        <button onclick="window.state.selectedStoreId = null; renderApp();" class="flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-brand-600">
-                            <i class="ph ph-arrow-right text-lg"></i> العودة للمحلات
-                        </button>
-
-                        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm">
-                            <div class="flex items-start justify-between">
-                                <div>
-                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700">${store.category}</span>
-                                    <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">${store.name}</h2>
-                                    <p class="text-xs text-slate-500 mt-1"><i class="ph ph-map-pin"></i> ${store.address || 'غير محدد'}</p>
-                                </div>
-                                <span class="px-2.5 py-1 rounded-xl text-xs font-bold ${store.isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
-                                    ${store.isOpen ? 'مفتوح' : 'مغلق'}
-                                </span>
-                            </div>
-                            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-4 text-xs font-bold text-slate-600">
-                                <span><i class="ph-fill ph-moped-front text-brand-500"></i> التوصيل: ${fee} د.ل (${distance} كم)</span>
-                                <span><i class="ph-fill ph-clock text-emerald-500"></i> ${store.deliveryTime || '30 دقيقة'}</span>
-                            </div>
-                        </div>
-
-                        <h3 class="font-extrabold text-base text-slate-900 px-1">القائمة والمنتجات</h3>
-                        <div class="space-y-3">
-                            ${products.length === 0 ? `<p class="text-center text-sm text-slate-400 py-8">لا توجد منتجات مضافة حالياً</p>` : 
-                              products.map(p => `
-                                <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3 shadow-sm">
-                                    <div class="flex-1">
-                                        <h4 class="font-bold text-slate-900 text-sm">${p.name}</h4>
-                                        ${p.desc ? `<p class="text-xs text-slate-500 mt-0.5">${p.desc}</p>` : ''}
-                                        <p class="font-extrabold text-brand-600 text-sm mt-1.5">${p.price} ${window.state.settings.currency}</p>
-                                    </div>
-                                    ${p.available && store.isOpen ? `
-                                        <button onclick="addToCart('${p.id}')" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm active:scale-95 transition">
-                                            + أضف
-                                        </button>
-                                    ` : `<span class="text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">غير متاح</span>`}
-                                </div>
-                              `).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (tab === 'customer_cart') {
-                if (window.state.cart.length === 0) {
-                    return `
-                        <div class="text-center py-16 fade-in">
-                            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-200/70 text-slate-400 flex items-center justify-center mb-3">
-                                <i class="ph ph-shopping-cart text-3xl"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-700">سلة المشتريات فارغة</h3>
-                            <p class="text-xs text-slate-500 mt-1">تصفح المحلات وأضف طلباتك الآن</p>
-                            <button onclick="setTab('customer_home')" class="mt-4 px-5 py-2.5 rounded-xl bg-brand-500 text-white text-sm font-bold">تصفح المحلات</button>
-                        </div>
-                    `;
-                }
-                const store = window.state.cart[0].store;
-                const subtotal = window.state.cart.reduce((s, i) => s + i.product.price * i.qty, 0);
-                const { distance, fee } = window.calculateDeliveryFee(store);
-                const total = subtotal + fee;
-
-                return `
-                    <div class="fade-in space-y-4">
-                        <h2 class="text-xl font-extrabold text-slate-900">سلة المشتريات</h2>
-                        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                            <p class="text-xs font-bold text-brand-600"><i class="ph-fill ph-storefront"></i> من: ${store.name}</p>
-                            ${window.state.cart.map(item => `
-                                <div class="flex items-center justify-between border-t border-slate-100 pt-3">
-                                    <div>
-                                        <p class="font-bold text-sm">${item.product.name}</p>
-                                        <p class="text-xs text-slate-500">${item.product.price} د.ل × ${item.qty} = <b>${item.product.price * item.qty} د.ل</b></p>
-                                    </div>
-                                    <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-1">
-                                        <button onclick="updateCartQty('${item.product.id}', -1)" class="w-7 h-7 rounded-lg bg-white font-bold text-slate-700">-</button>
-                                        <span class="text-sm font-bold w-5 text-center">${item.qty}</span>
-                                        <button onclick="updateCartQty('${item.product.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-500 font-bold text-white">+</button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-
-                        <!-- تحديد الموقع عبر GPS -->
-                        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <h3 class="font-bold text-sm text-slate-800"><i class="ph-fill ph-map-pin text-brand-500"></i> موقع التوصيل</h3>
-                                <button onclick="detectGPSLocation()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                                    <i class="ph-fill ph-crosshair"></i> تحديد GPS
-                                </button>
-                            </div>
-                            <input type="text" value="${window.state.customerLocation.address}" oninput="updateManualAddress(this.value)" placeholder="أدخل العنوان بالتفصيل" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium focus:outline-none focus:border-brand-500">
-                            <p class="text-[11px] text-slate-400">المسافة التقديرية: ${distance} كم</p>
-                        </div>
-
-                        <!-- ملاحظات -->
-                        <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات للمحل أو الكابتن (اختياري)</label>
-                            <textarea id="order-notes" rows="2" placeholder="مثلاً: بدون بصل، الباب الجانبي..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-brand-500"></textarea>
-                        </div>
-
-                        <!-- ملخص الفاتورة -->
-                        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2 text-sm">
-                            <div class="flex justify-between text-slate-600"><span>قيمة الطلب</span><b>${subtotal} د.ل</b></div>
-                            <div class="flex justify-between text-slate-600"><span>رسوم التوصيل (${distance} كم)</span><b>${fee} د.ل</b></div>
-                            <div class="flex justify-between text-emerald-700 font-bold text-xs bg-emerald-50 p-2 rounded-xl">
-                                <span>طريقة الدفع</span><span>💵 كاش عند الاستلام فقط</span>
-                            </div>
-                            <div class="flex justify-between text-lg font-extrabold text-slate-900 pt-2 border-t border-slate-100">
-                                <span>الإجمالي</span><span class="text-brand-600">${total} د.ل</span>
-                            </div>
-                        </div>
-
-                        <button onclick="placeOrder()" class="w-full py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-base shadow-lg shadow-brand-500/30 active:scale-[0.98] transition">
-                            تأكيد وإرسال الطلب (${total} د.ل)
-                        </button>
-                    </div>
-                `;
-            }
-
-            if (tab === 'customer_orders') {
-                const myOrders = window.state.orders.filter(o => o.customerId === window.state.currentUser.id);
-                return `
-                    <div class="fade-in space-y-4">
-                        <h2 class="text-xl font-extrabold text-slate-900">طلباتي ومتابعتها</h2>
-                        ${myOrders.length === 0 ? `<p class="text-center text-slate-400 py-12 text-sm">لا توجد طلبات حتى الآن</p>` : 
-                          myOrders.map(o => {
-                            const st = STATUS_MAP[o.status] || STATUS_MAP.pending;
-                            return `
-                                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-bold text-sm text-slate-900">${o.storeName}</span>
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${st.color}">${st.label}</span>
-                                    </div>
-                                    <p class="text-xs text-slate-500">${o.items.map(i => `${i.qty}× ${i.name}`).join(' • ')}</p>
-                                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold">
-                                        <span class="text-slate-500">الإجمالي (كاش): <b class="text-slate-900">${o.total} د.ل</b></span>
-                                        ${o.captainName ? `<span class="text-blue-600"><i class="ph-fill ph-moped-front"></i> الكابتن: ${o.captainName}</span>` : ''}
-                                    </div>
-                                </div>
-                            `;
-                          }).join('')}
-                    </div>
-                `;
-            }
-
-            // الصفحة الرئيسية للزبون (تصفح المحلات)
-            const categories = ['الكل', 'مطاعم', 'مقاهي', 'سوبرماركت', 'صيدليات'];
-            const filteredStores = window.state.stores.filter(s => {
-                const matchCat = window.state.selectedCategory === 'الكل' || s.category === window.state.selectedCategory;
-                const matchSearch = !window.state.searchQuery || s.name.toLowerCase().includes(window.state.searchQuery.toLowerCase());
-                return matchCat && matchSearch;
-            });
-
-            return `
-                <div class="fade-in space-y-4">
-                    <!-- شريط الموقع -->
-                    <div class="bg-gradient-to-l from-brand-500 to-brand-600 text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
-                        <div>
-                            <p class="text-[11px] opacity-90 font-bold">التوصيل إلى:</p>
-                            <p class="text-sm font-extrabold truncate max-w-[200px]">${window.state.customerLocation.address}</p>
-                        </div>
-                        <button onclick="detectGPSLocation()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur">
-                            <i class="ph-fill ph-gps-fix"></i> GPS
-                        </button>
-                    </div>
-
-                    <!-- البحث -->
-                    <div class="relative">
-                        <i class="ph ph-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                        <input type="text" value="${window.state.searchQuery}" oninput="onSearchInput(this.value)" placeholder="ابحث عن مطعم، سوبرماركت..." class="w-full pr-10 pl-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-brand-500 shadow-sm">
-                    </div>
-
-                    <!-- التصنيفات -->
-                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                        ${categories.map(cat => `
-                            <button onclick="setCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${window.state.selectedCategory === cat ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
-                                ${cat}
-                            </button>
-                        `).join('')}
-                    </div>
-
-                    <!-- قائمة المحلات -->
-                    <div class="space-y-3">
-                        ${filteredStores.map(s => {
-                            const { fee } = window.calculateDeliveryFee(s);
-                            return `
-                                <div onclick="openStore('${s.id}')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-brand-400 transition cursor-pointer flex items-center justify-between gap-3">
-                                    <div class="w-14 h-14 rounded-2xl bg-orange-50 text-brand-500 flex items-center justify-center shrink-0">
-                                        <i class="ph-fill ph-storefront text-3xl"></i>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center justify-between">
-                                            <h3 class="font-extrabold text-slate-900 text-sm truncate">${s.name}</h3>
-                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${s.isOpen ? 'مفتوح' : 'مغلق'}</span>
-                                        </div>
-                                        <p class="text-xs text-slate-500 mt-0.5">${s.category} • ${s.deliveryTime || '30 دقيقة'}</p>
-                                        <p class="text-xs font-bold text-brand-600 mt-1">التوصيل: ${fee} د.ل</p>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        // --- لوحة المحلات والمطاعم ---
-        function renderStoreView() {
-            const tab = window.state.activeTab;
-            const myStoreId = window.state.currentUser.storeId || window.state.stores[0]?.id;
-            const myStore = window.state.stores.find(s => s.id === myStoreId);
-
-            if (!myStore) {
-                return `<div class="text-center py-12 text-slate-500 text-sm">لا يوجد محل مرتبط بهذا الحساب. يرجى التواصل مع الإدارة.</div>`;
-            }
-
-            const storeOrders = window.state.orders.filter(o => o.storeId === myStore.id);
-            const storeProducts = window.state.products.filter(p => p.storeId === myStore.id);
-            const deliveredOrders = storeOrders.filter(o => o.status === 'delivered');
-            const totalSales = deliveredOrders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
-            const totalCommission = deliveredOrders.reduce((s, o) => s + Number(o.commissionAmount || 0), 0);
-
-            if (tab === 'store_products') {
-                return `
-                    <div class="fade-in space-y-4">
-                        <h2 class="text-xl font-extrabold text-slate-900">إدارة منتجات ${myStore.name}</h2>
-                        <form onsubmit="saveProduct(event, '${myStore.id}')" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                            <h3 class="font-bold text-sm text-slate-800">+ إضافة منتج جديد</h3>
-                            <input name="name" required placeholder="اسم الوجبة / المنتج" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
-                            <input name="price" type="number" step="0.5" required placeholder="السعر (د.ل)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
-                            <input name="desc" placeholder="وصف مختصر (اختياري)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
-                            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">حفظ المنتج</button>
-                        </form>
-
-                        <div class="space-y-2.5">
-                            ${storeProducts.map(p => `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2">
-                                    <div>
-                                        <p class="font-bold text-sm">${p.name}</p>
-                                        <p class="text-xs font-extrabold text-brand-600">${p.price} د.ل</p>
-                                    </div>
-                                    <div class="flex items-center gap-1.5">
-                                        <button onclick="promptEditProductPrice('${p.id}', ${p.price}, '${p.name}')" class="p-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">سعر</button>
-                                        <button onclick="toggleProductAvailability('${p.id}', ${p.available})" class="p-2 rounded-xl text-xs font-bold ${p.available ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${p.available ? 'متاح' : 'موقوف'}</button>
-                                        <button onclick="deleteProduct('${p.id}')" class="p-2 rounded-xl bg-red-50 text-red-600"><i class="ph ph-trash"></i></button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (tab === 'store_stats') {
-                return `
-                    <div class="fade-in space-y-4">
-                        <h2 class="text-xl font-extrabold text-slate-900">ملخص المبيعات والعمولة</h2>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                                <p class="text-xs text-slate-500">إجمالي المبيعات</p>
-                                <p class="text-xl font-extrabold text-emerald-600 mt-1">${totalSales.toFixed(1)} د.ل</p>
-                            </div>
-                            <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                                <p class="text-xs text-slate-500">عمولة الأبياري (${myStore.commission}%)</p>
-                                <p class="text-xl font-extrabold text-brand-600 mt-1">${totalCommission.toFixed(1)} د.ل</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            return `
-                <div class="fade-in space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-xl font-extrabold text-slate-900">طلبات ${myStore.name}</h2>
-                        <button onclick="toggleStoreOpen('${myStore.id}', ${myStore.isOpen})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${myStore.isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
-                            ${myStore.isOpen ? 'المحل مفتوح' : 'المحل مغلق'}
-                        </button>
-                    </div>
-                    ${storeOrders.length === 0 ? `<p class="text-center text-slate-400 py-12 text-sm">لا توجد طلبات واردة حالياً</p>` : 
-                      storeOrders.map(o => {
-                        const st = STATUS_MAP[o.status] || STATUS_MAP.pending;
-                        return `
-                            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 shadow-sm">
-                                <div class="flex justify-between items-center">
-                                    <span class="font-bold text-sm">${o.customerName} (${o.customerPhone})</span>
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${st.color}">${st.label}</span>
-                                </div>
-                                <p class="text-xs text-slate-600">${o.items.map(i => `${i.qty}× ${i.name}`).join(' • ')}</p>
-                                <p class="text-xs font-bold text-slate-800">قيمة الطلب: ${o.subtotal} د.ل</p>
-                                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                                    ${o.status === 'pending' ? `
-                                        <button onclick="updateOrderStatus('${o.id}', 'accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">قبول الطلب</button>
-                                        <button onclick="updateOrderStatus('${o.id}', 'rejected')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">رفض</button>
-                                    ` : ''}
-                                    ${o.status === 'accepted' ? `<button onclick="updateOrderStatus('${o.id}', 'preparing')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">جاري التحضير</button>` : ''}
-                                    ${o.status === 'preparing' ? `<button onclick="updateOrderStatus('${o.id}', 'ready')" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold">جاهز للاستلام</button>` : ''}
-                                </div>
-                            </div>
-                        `;
-                      }).join('')}
-                </div>
-            `;
-        }
-
-        // --- لوحة كابتن التوصيل ---
-        function renderCaptainView() {
-            const myId = window.state.currentUser.id;
-            const relevantOrders = window.state.orders.filter(o => o.status === 'ready' || o.captainId === myId);
-            const completed = relevantOrders.filter(o => o.captainId === myId && o.status === 'delivered');
-            const earnings = completed.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
-
-            if (window.state.activeTab === 'captain_stats') {
-                return `
-                    <div class="fade-in space-y-4">
-                        <h2 class="text-xl font-extrabold text-slate-900">إحصائيات الكابتن</h2>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                                <p class="text-xs text-slate-500">التوصيلات المكتملة</p>
-                                <p class="text-2xl font-extrabold text-blue-600 mt-1">${completed.length}</p>
-                            </div>
-                            <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                                <p class="text-xs text-slate-500">أرباح التوصيل</p>
-                                <p class="text-2xl font-extrabold text-emerald-600 mt-1">${earnings} د.ل</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            return `
-                <div class="fade-in space-y-4">
-                    <h2 class="text-xl font-extrabold text-slate-900">طلبات التوصيل</h2>
-                    ${relevantOrders.length === 0 ? `<p class="text-center text-slate-400 py-12 text-sm">لا توجد طلبات جاهزة حالياً</p>` : 
-                      relevantOrders.map(o => {
-                        const st = STATUS_MAP[o.status] || STATUS_MAP.pending;
-                        const mapCustomerUrl = `https://www.google.com/maps?q=${o.customerLocation?.lat},${o.customerLocation?.lng}`;
-                        const mapStoreUrl = `https://www.google.com/maps?q=${o.storeLocation?.lat},${o.storeLocation?.lng}`;
-                        return `
-                            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 shadow-sm">
-                                <div class="flex justify-between items-center">
-                                    <span class="font-bold text-sm">${o.storeName} ← ${o.customerName}</span>
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${st.color}">${st.label}</span>
-                                </div>
-                                <div class="text-xs text-slate-600 space-y-1">
-                                    <p>💵 المطلوب تحصيله كاش: <b class="text-emerald-700 text-sm">${o.total} د.ل</b> (منها توصيل: ${o.deliveryFee} د.ل)</p>
-                                    <p>📞 هاتف الزبون: <a href="tel:${o.customerPhone}" class="text-blue-600 font-bold">${o.customerPhone}</a></p>
-                                </div>
-                                <div class="flex gap-2">
-                                    <a href="${mapStoreUrl}" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"><i class="ph ph-map-pin"></i> موقع المحل</a>
-                                    <a href="${mapCustomerUrl}" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold"><i class="ph ph-navigation-arrow"></i> موقع الزبون</a>
-                                </div>
-                                <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
-                                    ${o.status === 'ready' ? `<button onclick="assignOrderToCaptain('${o.id}', '${myId}')" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">استلام هذا الطلب</button>` : ''}
-                                    ${o.status === 'assigned' ? `<button onclick="updateOrderStatus('${o.id}', 'picked_up')" class="w-full py-2.5 rounded-xl bg-brand-500 text-white text-xs font-bold">تم الاستلام من المحل (في الطريق)</button>` : ''}
-                                    ${o.status === 'picked_up' ? `<button onclick="updateOrderStatus('${o.id}', 'delivered')" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">تم التوصيل وتحصيل الكاش</button>` : ''}
-                                </div>
-                            </div>
-                        `;
-                      }).join('')}
-                </div>
-            `;
-        }
-
-        // --- لوحة تحكم الإدارة (المالك فقط) ---
-        function renderAdminLockScreen() {
-            return `
-                <div class="fade-in py-10">
-                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-center space-y-5">
-                        <div class="w-20 h-20 mx-auto rounded-3xl bg-slate-900 text-white flex items-center justify-center shadow-lg">
-                            <i class="ph-fill ph-lock-key text-4xl"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-xl font-extrabold text-slate-900">لوحة تحكم المالك محمية</h2>
-                            <p class="text-xs text-slate-500 mt-1.5">أدخل الرمز السري (PIN) للوصول إلى إدارة الأبياري</p>
-                        </div>
-                        <form onsubmit="verifyAdminPin(event)" class="space-y-4">
-                            <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="20" required placeholder="••••••••••" class="w-full text-center tracking-[0.25em] text-xl font-extrabold px-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500">
-                            <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg transition active:scale-[0.98]">
-                                <i class="ph-fill ph-lock-open ml-1"></i> فتح لوحة التحكم
-                            </button>
-                        </form>
-                        <button onclick="handleLogout()" class="text-xs font-bold text-slate-500 hover:text-red-600 transition pt-1">
-                            العودة وتسجيل الخروج
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderAdminView() {
-            if (!window.state.isAdminUnlocked) {
-                return renderAdminLockScreen();
-            }
-
-            const tab = window.state.activeTab;
-            const totalSales = window.state.orders.filter(o => o.status === 'delivered').reduce((s, o) => s + Number(o.subtotal || 0), 0);
-            const totalCommissions = window.state.orders.filter(o => o.status === 'delivered').reduce((s, o) => s + Number(o.commissionAmount || 0), 0);
-            const totalDeliveryFees = window.state.orders.filter(o => o.status === 'delivered').reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
-            const captains = window.state.users.filter(u => u.role === 'captain');
-
-            if (tab === 'admin_stores') {
-                return `
-                    <div class="fade-in space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-xl font-extrabold text-slate-900">إدارة المحلات والمطاعم</h2>
-                            <button onclick="lockAdminPanel()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1 hover:bg-slate-800 transition">
-                                <i class="ph-fill ph-lock-key"></i> قفل اللوحة
-                            </button>
-                        </div>
-                        <form onsubmit="saveNewStore(event)" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
-                            <h3 class="font-bold text-sm">+ إضافة محل أو مطعم جديد</h3>
-                            <input name="name" required placeholder="اسم المحل" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                            <div class="grid grid-cols-2 gap-2">
-                                <select name="category" class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                                    <option>مطاعم</option><option>مقاهي</option><option>سوبرماركت</option><option>صيدليات</option>
-                                </select>
-                                <input name="commission" type="number" value="${window.state.settings.defaultCommission}" required placeholder="العمولة %" class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                            </div>
-                            <input name="phone" required placeholder="رقم الهاتف" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                            <input name="address" placeholder="العنوان" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                            <div class="grid grid-cols-2 gap-2">
-                                <input name="lat" type="number" step="any" placeholder="خط العرض lat" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                                <input name="lng" type="number" step="any" placeholder="خط الطول lng" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                            </div>
-                            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">إضافة المحل</button>
-                        </form>
-
-                        <div class="space-y-2.5">
-                            ${window.state.stores.map(s => `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2">
-                                    <div>
-                                        <p class="font-bold text-sm">${s.name}</p>
-                                        <p class="text-xs text-slate-500">${s.category} • عمولة: <b>${s.commission}%</b></p>
-                                    </div>
-                                    <div class="flex items-center gap-1.5">
-                                        <button onclick="promptEditStoreCommission('${s.id}', ${s.commission}, '${s.name}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">عمولة</button>
-                                        <button onclick="toggleStoreOpen('${s.id}', ${s.isOpen})" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${s.isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${s.isOpen ? 'مفتوح' : 'مغلق'}</button>
-                                        <button onclick="deleteStore('${s.id}')" class="p-2 rounded-xl bg-red-50 text-red-600"><i class="ph ph-trash"></i></button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (tab === 'admin_users') {
-                const allCaptains = window.state.users.filter(u => u.role === 'captain');
-                const allCustomers = window.state.users.filter(u => u.role === 'customer');
-                return `
-                    <div class="fade-in space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-xl font-extrabold text-slate-900">المناديب والزبائن</h2>
-                            <button onclick="lockAdminPanel()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1 hover:bg-slate-800 transition">
-                                <i class="ph-fill ph-lock-key"></i> قفل اللوحة
-                            </button>
-                        </div>
-
-                        <h3 class="font-bold text-sm text-slate-800">مناديب التوصيل (${allCaptains.length})</h3>
-                        <div class="space-y-2">
-                            ${allCaptains.length === 0 ? `<p class="text-xs text-slate-400">لا يوجد مناديب مسجلون بعد</p>` : 
-                              allCaptains.map(c => `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-                                    <div>
-                                        <p class="font-bold text-sm">${c.name}</p>
-                                        <p class="text-xs text-slate-500">${c.phone} • ${c.vehicleType || 'سيارة'}</p>
-                                    </div>
-                                    <button onclick="toggleUserActive('${c.id}', ${c.isActive !== false})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${c.isActive !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
-                                        ${c.isActive !== false ? 'مفعل' : 'موقوف'}
-                                    </button>
-                                </div>
-                              `).join('')}
-                        </div>
-
-                        <h3 class="font-bold text-sm text-slate-800 pt-2">الزبائن (${allCustomers.length})</h3>
-                        <div class="space-y-2">
-                            ${allCustomers.length === 0 ? `<p class="text-xs text-slate-400">لا يوجد زبائن مسجلون بعد</p>` : 
-                              allCustomers.map(u => `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-                                    <div>
-                                        <p class="font-bold text-sm">${u.name}</p>
-                                        <p class="text-xs text-slate-500">${u.phone}</p>
-                                    </div>
-                                    <button onclick="toggleUserActive('${u.id}', ${u.isActive !== false})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.isActive !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
-                                        ${u.isActive !== false ? 'مفعل' : 'موقوف'}
-                                    </button>
-                                </div>
-                              `).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (tab === 'admin_settings') {
-                const s = window.state.settings;
-                return `
-                    <div class="fade-in space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-xl font-extrabold text-slate-900">إعدادات التسعير والعمولة</h2>
-                            <button onclick="lockAdminPanel()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1 hover:bg-slate-800 transition">
-                                <i class="ph-fill ph-lock-key"></i> قفل اللوحة
-                            </button>
-                        </div>
-                        <form onsubmit="saveGlobalSettings(event)" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">سعر التوصيل الأساسي (د.ل)</label>
-                                <input name="baseFee" type="number" step="0.5" value="${s.baseFee}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">سعر الكيلومتر الإضافي (د.ل)</label>
-                                <input name="perKmFee" type="number" step="0.5" value="${s.perKmFee}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">نسبة العمولة الافتراضية (%)</label>
-                                <input name="defaultCommission" type="number" step="0.5" value="${s.defaultCommission}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
-                            </div>
-                            <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 text-white font-bold text-sm">حفظ الإعدادات</button>
-                        </form>
-
-                        <!-- نموذج تغيير الرمز السري للوحة التحكم -->
-                        <form onsubmit="changeAdminPin(event)" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                                <i class="ph-fill ph-shield-check text-brand-500 text-lg"></i> تغيير الرمز السري للوحة التحكم
-                            </h3>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">الرمز السري الجديد (PIN)</label>
-                                <input name="newPin" type="password" inputmode="numeric" required placeholder="مثال: 5678" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">تأكيد الرمز السري الجديد</label>
-                                <input name="confirmPin" type="password" inputmode="numeric" required placeholder="أعد إدخال الرمز الجديد" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
-                            </div>
-                            <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">تحديث الرمز السري</button>
-                        </form>
-                    </div>
-                `;
-            }
-
-            // لوحة الإدارة الرئيسية (إحصائيات + الطلبات وإسنادها)
-            return `
-                <div class="fade-in space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-xl font-extrabold text-slate-900">لوحة تحكم المالك</h2>
-                        <button onclick="lockAdminPanel()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1 hover:bg-slate-800 transition">
-                            <i class="ph-fill ph-lock-key"></i> قفل اللوحة / خروج
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="bg-white rounded-2xl p-3 border border-slate-200 text-center">
-                            <p class="text-[10px] text-slate-500 font-bold">المبيعات</p>
-                            <p class="text-sm font-extrabold text-slate-900 mt-1">${totalSales} د.ل</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-slate-200 text-center">
-                            <p class="text-[10px] text-slate-500 font-bold">عمولات المحلات</p>
-                            <p class="text-sm font-extrabold text-brand-600 mt-1">${totalCommissions.toFixed(1)} د.ل</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-slate-200 text-center">
-                            <p class="text-[10px] text-slate-500 font-bold">رسوم التوصيل</p>
-                            <p class="text-sm font-extrabold text-emerald-600 mt-1">${totalDeliveryFees} د.ل</p>
-                        </div>
-                    </div>
-
-                    <h3 class="font-bold text-sm text-slate-800 pt-1">جميع الطلبات (${window.state.orders.length})</h3>
-                    <div class="space-y-3">
-                        ${window.state.orders.map(o => {
-                            const st = STATUS_MAP[o.status] || STATUS_MAP.pending;
-                            return `
-                                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
-                                    <div class="flex justify-between items-center">
-                                        <span class="font-bold text-xs">${o.storeName} ← ${o.customerName}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.color}">${st.label}</span>
-                                    </div>
-                                    <p class="text-xs text-slate-500">الإجمالي: <b>${o.total} د.ل</b> | عمولة: <b>${o.commissionAmount || 0} د.ل</b></p>
-                                    <div class="flex items-center gap-2 pt-1">
-                                        <select onchange="if(this.value) assignOrderToCaptain('${o.id}', this.value)" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50">
-                                            <option value="">${o.captainName ? `الكابتن: ${o.captainName}` : 'إسناد لكابتن...'}</option>
-                                            ${captains.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
-                                        </select>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        // تحديث شريط التنقل السفلي حسب الدور
-        function renderBottomNav(role) {
-            const nav = document.getElementById('bottom-nav');
-            const tabs = {
-                customer: [
-                    { id: 'customer_home', label: 'الرئيسية', icon: 'ph-house' },
-                    { id: 'customer_cart', label: `السلة (${window.state.cart.reduce((s,i)=>s+i.qty,0)})`, icon: 'ph-shopping-cart' },
-                    { id: 'customer_orders', label: 'طلباتي', icon: 'ph-receipt' }
-                ],
-                store: [
-                    { id: 'store_orders', label: 'الطلبات', icon: 'ph-bell-ringing' },
-                    { id: 'store_products', label: 'المنتجات', icon: 'ph-list-bullets' },
-                    { id: 'store_stats', label: 'المبيعات', icon: 'ph-chart-bar' }
-                ],
-                captain: [
-                    { id: 'captain_orders', label: 'التوصيلات', icon: 'ph-moped-front' },
-                    { id: 'captain_stats', label: 'أرباحي', icon: 'ph-wallet' }
-                ],
-                admin: [
-                    { id: 'admin_dashboard', label: 'الطلبات', icon: 'ph-chart-pie-slice' },
-                    { id: 'admin_stores', label: 'المحلات', icon: 'ph-storefront' },
-                    { id: 'admin_users', label: 'المستخدمين', icon: 'ph-users' },
-                    { id: 'admin_settings', label: 'الإعدادات', icon: 'ph-gear' }
-                ]
-            };
-
-            const list = tabs[role] || [];
-            nav.innerHTML = list.map(t => {
-                const active = window.state.activeTab === t.id;
-                return `
-                    <button onclick="setTab('${t.id}')" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl transition ${active ? 'text-brand-600' : 'text-slate-400'}">
-                        <i class="${active ? 'ph-fill' : 'ph'} ${t.icon} text-2xl"></i>
-                        <span class="text-[11px] font-bold">${t.label}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        // الدالة الرئيسية لإعادة رسم التطبيق
-        window.renderApp = () => {
-            const main = document.getElementById('main-content');
-            const nav = document.getElementById('bottom-nav');
-            const logoutBtn = document.getElementById('header-logout-btn');
-            const roleBadge = document.getElementById('header-role-badge');
-
-            if (!window.state.currentUser) {
-                nav.classList.add('hidden');
-                logoutBtn.classList.add('hidden');
-                roleBadge.textContent = 'لخدمات التوصيل';
-                main.innerHTML = renderAuthScreen();
-                return;
-            }
-
-            const roleLabels = {
-                customer: 'لوحة الزبون',
-                store: 'لوحة المحل / المطعم',
-                captain: 'لوحة كابتن التوصيل',
-                admin: 'لوحة تحكم المالك'
-            };
-
-            nav.classList.remove('hidden');
-            logoutBtn.classList.remove('hidden');
-            roleBadge.textContent = roleLabels[window.state.currentUser.role] || '';
-
-            if (window.state.currentUser.role === 'admin' && !window.state.isAdminUnlocked) {
-                nav.classList.add('hidden');
-            } else {
-                renderBottomNav(window.state.currentUser.role);
-            }
-
-            if (window.state.currentUser.role === 'customer') main.innerHTML = renderCustomerView();
-            else if (window.state.currentUser.role === 'store') main.innerHTML = renderStoreView();
-            else if (window.state.currentUser.role === 'captain') main.innerHTML = renderCaptainView();
-            else if (window.state.currentUser.role === 'admin') main.innerHTML = renderAdminView();
-        };
-
-        // تشغيل التطبيق عند تحميل الصفحة
-        initApp();
-    </script>
-</body>
-</html>
+                console.error("Auth
