@@ -3,409 +3,554 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الأبياري — تطبيق التوصيل</title>
+  <title>الأبياري للتوصيل | Al-Abyari Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    :root {
-      --blue: #0d6efd;
-      --blue-dark: #084298;
-      --blue-soft: #e7f1ff;
-      --bg: #f4f8ff;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #dbeafe;
-      --ok: #16a34a;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    header {
-      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
-    .logo-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #fff;
-      color: var(--blue-dark);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-    .container {
-      max-width: 980px;
-      margin: 18px auto 48px;
-      padding: 0 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 6px 24px rgba(13, 110, 253, 0.06);
-      margin-bottom: 16px;
-    }
-    .hero {
-      text-align: center;
-      padding: 28px 18px;
-      background: linear-gradient(180deg, #ffffff, var(--blue-soft));
-    }
-    .hero h1 { margin: 0 0 10px; color: var(--blue-dark); font-size: 1.7rem; }
-    .hero p { margin: 6px auto; max-width: 600px; color: var(--text); }
-    .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-primary:hover { background: var(--blue-dark); }
-    .btn-outline { background: #fff; color: var(--blue-dark); border: 1px solid var(--blue); }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tab {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--blue-dark);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: #fcfdff;
-    }
-    .price { color: var(--blue-dark); font-weight: 800; }
-    .stages {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .stage {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f8fbff;
-      font-size: 0.9rem;
-    }
-    .stage.done {
-      border-color: var(--ok);
-      background: #f0fdf4;
-      color: #14532d;
-      font-weight: 700;
-    }
-    .notice {
-      font-size: 0.88rem;
-      color: var(--muted);
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-top: 12px;
-    }
-    .hidden { display: none; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 6px; text-align: right; }
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
+    body { font-family: 'Cairo', sans-serif; background-color: #f0f6ff; }
+    .map-container { height: 260px; width: 100%; border-radius: 12px; z-index: 1; }
+    .hidden-view { display: none !important; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <div class="logo-badge">الأبياري</div>
-      <span>منصة الأبياري للتوصيل</span>
+<body class="text-slate-800">
+
+  <!-- الشريط العلوي -->
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <img id="global-logo" src="https://via.placeholder.com/48/ffffff/1d4ed8?text=الأبياري" alt="شعار الأبياري" class="w-10 h-10 rounded-full object-cover bg-white border-2 border-blue-200" />
+        <span class="font-extrabold text-lg">الأبياري</span>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <span id="user-badge" class="hidden bg-blue-800 px-3 py-1 rounded-full"></span>
+        <button id="notif-btn" onclick="toggleNotifications()" class="hidden relative bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded-lg">
+          🔔 <span id="notif-count" class="bg-red-500 text-white text-xs px-1.5 rounded-full">0</span>
+        </button>
+        <button id="logout-btn" onclick="logout()" class="hidden bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg">خروج</button>
+      </div>
     </div>
-    <a class="btn btn-wa" href="https://wa.me/218946847127" target="_blank" rel="noopener">
-      تواصل معنا عبر واتساب
-    </a>
   </header>
 
-  <main class="container">
-    <!-- شاشة الترحيب -->
-    <section id="welcomeScreen" class="card hero">
-      <h1>أهلاً بيك في الأبياري 💙</h1>
-      <p>كل اللي تحتاجه أقرب ليك!</p>
-      <p>اطلب من مكانك وخلي الباقي علينا، نوصلولك طلبك بكل سهولة وسرعة.</p>
-      <p><strong>الأبياري.. طلبك علينا وتوصيلك علينا</strong></p>
-      <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-        <button class="btn btn-primary" onclick="enterApp()">ابدأ الآن</button>
-        <a class="btn btn-outline" href="https://wa.me/218946847127" target="_blank" rel="noopener">
-          الدعم: 0946847127
-        </a>
+  <!-- قائمة الإشعارات -->
+  <div id="notif-panel" class="hidden fixed top-16 left-4 right-4 max-w-md mx-auto bg-white shadow-2xl rounded-xl border border-blue-100 p-4 z-50 max-h-80 overflow-y-auto">
+    <div class="flex justify-between items-center mb-2 border-b pb-2">
+      <h3 class="font-bold text-blue-700">الإشعارات</h3>
+      <button onclick="clearNotifs()" class="text-xs text-red-500">مسح</button>
+    </div>
+    <div id="notif-list" class="space-y-2 text-sm"></div>
+  </div>
+
+  <main class="max-w-5xl mx-auto p-4 pb-24">
+
+    <!-- 1. شاشة الترحيب -->
+    <section id="view-welcome" class="text-center py-10 px-4 bg-white rounded-3xl shadow-lg border border-blue-100">
+      <img id="welcome-logo" src="https://via.placeholder.com/120/1d4ed8/ffffff?text=الأبياري" alt="شعار الأبياري" class="w-28 h-28 mx-auto rounded-full object-cover shadow-md border-4 border-blue-100 mb-6" />
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-blue-800 mb-4">أهلاً بيك في الأبياري 💙</h1>
+      <p class="text-slate-600 leading-relaxed max-w-md mx-auto mb-8 font-medium">
+        كل اللي تحتاجه أقرب ليك!<br>
+        اطلب من مكانك وخلي الباقي علينا، نوصلولك طلبك بكل سهولة وسرعة.<br>
+        <strong class="text-blue-700">الأبياري.. طلبك علينا وتوصيلك علينا</strong>
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="showView('view-auth')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-8 py-3 rounded-xl shadow-lg transition">ابدأ الآن</button>
+        <a href="https://wa.me/218946847127" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">تواصل معنا عبر واتساب</a>
       </div>
-      <div class="notice">
-        ملاحظة: استبدل شارة «الأبياري» في الأعلى بملف شعارك الأصلي (مثل <code>assets/logo.png</code>) دون تغيير ألوانه أو تفاصيله.
+      <div class="mt-6">
+        <button onclick="showView('view-admin-login')" class="text-xs text-slate-400 hover:text-blue-600 underline">دخول الإدارة الخاصة</button>
+      </div>
+    </section>
+
+    <!-- 2. تسجيل الدخول / إنشاء حساب -->
+    <section id="view-auth" class="hidden-view max-w-md mx-auto bg-white p-6 rounded-2xl shadow-lg border border-blue-100">
+      <div class="flex gap-2 mb-6 bg-blue-50 p-1 rounded-xl">
+        <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2 rounded-lg font-bold bg-blue-700 text-white">تسجيل الدخول</button>
+        <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2 rounded-lg font-bold text-blue-700">حساب جديد</button>
+      </div>
+
+      <!-- نموذج الدخول -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+        <input type="tel" id="login-phone" placeholder="رقم الهاتف الليبي (مثال: 0912345678)" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <input type="password" id="login-pass" placeholder="كلمة المرور" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button type="submit" class="w-full bg-blue-700 text-white font-bold py-3 rounded-xl hover:bg-blue-800">دخول</button>
+      </form>
+
+      <!-- نموذج التسجيل -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+        <input type="text" id="reg-name" placeholder="الاسم الكامل / اسم المحل" required class="w-full p-3 border rounded-xl" />
+        <input type="tel" id="reg-phone" placeholder="رقم الهاتف الليبي (09xxxxxxxx)" required class="w-full p-3 border rounded-xl" />
+        <select id="reg-role" class="w-full p-3 border rounded-xl bg-white">
+          <option value="customer">زبون</option>
+          <option value="shop">محل / مطعم / كافيه / صيدلية</option>
+          <option value="captain">كابتن توصيل</option>
+        </select>
+        <input type="text" id="reg-address" placeholder="العنوان / المنطقة" required class="w-full p-3 border rounded-xl" />
+        <input type="password" id="reg-pass" placeholder="كلمة المرور" required class="w-full p-3 border rounded-xl" />
+        <button type="submit" class="w-full bg-blue-700 text-white font-bold py-3 rounded-xl hover:bg-blue-800">إنشاء الحساب</button>
+      </form>
+      <button onclick="showView('view-welcome')" class="w-full mt-4 text-sm text-slate-500">رجوع</button>
+    </section>
+
+    <!-- 3. دخول الإدارة السرية -->
+    <section id="view-admin-login" class="hidden-view max-w-sm mx-auto bg-white p-6 rounded-2xl shadow-lg border border-blue-100 text-center">
+      <h2 class="text-xl font-bold text-blue-800 mb-4">لوحة الإدارة السرية</h2>
+      <input type="password" id="admin-pass-input" placeholder="كلمة مرور الإدارة" class="w-full p-3 border rounded-xl mb-4" />
+      <button onclick="handleAdminLogin()" class="w-full bg-blue-900 text-white font-bold py-3 rounded-xl">دخول الإدارة</button>
+      <button onclick="showView('view-welcome')" class="w-full mt-3 text-sm text-slate-500">رجوع</button>
+    </section>
+
+    <!-- 4. واجهة الزبون -->
+    <section id="view-customer" class="hidden-view space-y-6">
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-lg text-blue-800">المحلات والمطاعم والصيدليات</h2>
+          <button onclick="getGPSLocation('customer')" class="text-xs bg-blue-100 text-blue-800 px-3 py-1.5 rounded-lg font-bold">📍 تحديد موقعي (GPS)</button>
+        </div>
+        <div id="customer-map" class="map-container mb-3"></div>
+        <div id="shops-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- السلة وتأكيد الطلب -->
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h3 class="font-bold text-blue-800 mb-3">سلة الطلبات (الدفع نقداً عند الاستلام فقط)</h3>
+        <div id="cart-items" class="space-y-2 text-sm text-slate-600 mb-3">السلة فارغة</div>
+        <input type="text" id="order-address" placeholder="وصف عنوان المنزل / أقرب نقطة دالة" class="w-full p-2.5 border rounded-xl mb-3 text-sm" />
+        <div class="flex justify-between items-center font-bold mb-3">
+          <span>المجموع (شامل التوصيل):</span>
+          <span id="cart-total" class="text-blue-700">0 د.ل</span>
+        </div>
+        <button onclick="placeOrder()" class="w-full bg-blue-700 text-white font-bold py-3 rounded-xl hover:bg-blue-800">تأكيد الطلب</button>
+      </div>
+
+      <!-- متابعة الطلبات -->
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h3 class="font-bold text-blue-800 mb-3">طلباتي ومراحل التوصيل</h3>
+        <div id="customer-orders" class="space-y-4"></div>
       </div>
     </section>
 
-    <!-- التطبيق بعد الدخول -->
-    <section id="appScreen" class="hidden">
-      <div class="tabs">
-        <button class="tab active" data-view="customer" onclick="switchView('customer')">لوحة الزبون</button>
-        <button class="tab" data-view="merchant" onclick="switchView('merchant')">لوحة المحل / المطعم</button>
-        <button class="tab" data-view="driver" onclick="switchView('driver')">لوحة كابتن التوصيل</button>
-        <button class="tab" data-view="admin" onclick="switchView('admin')">لوحة الإدارة</button>
+    <!-- 5. واجهة المحل / المطعم -->
+    <section id="view-shop" class="hidden-view space-y-6">
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h2 class="font-bold text-lg text-blue-800 mb-3">إضافة صنف جديد</h2>
+        <form onsubmit="addItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="item-name" placeholder="اسم الصنف" required class="p-2.5 border rounded-xl" />
+          <input type="number" id="item-price" placeholder="السعر (د.ل)" required class="p-2.5 border rounded-xl" />
+          <input type="text" id="item-desc" placeholder="وصف الصنف" class="p-2.5 border rounded-xl sm:col-span-2" />
+          <label class="p-2.5 border rounded-xl bg-blue-50 text-blue-700 text-sm cursor-pointer sm:col-span-2 text-center font-bold">
+            📷 اختيار صورة من استديو الهاتف
+            <input type="file" id="item-img" accept="image/*" class="hidden" />
+          </label>
+          <button type="submit" class="sm:col-span-2 bg-blue-700 text-white font-bold py-2.5 rounded-xl">إضافة الصنف</button>
+        </form>
       </div>
 
-      <!-- 1. الزبون -->
-      <div id="view-customer" class="card">
-        <h2>الأنشطة والأصناف القريبة</h2>
-        <div class="grid" id="catalogGrid"></div>
-
-        <div class="notice">
-          <strong>طريقة الدفع:</strong> نقداً عند الاستلام فقط.
-        </div>
-
-        <h3 style="margin-top: 18px;">متابعة الطلب الحالي</h3>
-        <div id="orderSummary">لا يوجد طلب مؤكد بعد.</div>
-        <div class="stages" id="stagesBox"></div>
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h3 class="font-bold text-blue-800 mb-3">أصنافي</h3>
+        <div id="shop-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- 2. المحل -->
-      <div id="view-merchant" class="card hidden">
-        <h2>لوحة المحل / المطعم</h2>
-        <div class="grid">
-          <div>
-            <label>اسم الصنف</label>
-            <input id="newItemName" placeholder="مثال: وجبة شاورما" />
-          </div>
-          <div>
-            <label>السعر (د.ل)</label>
-            <input id="newItemPrice" type="number" placeholder="25" />
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="addMerchantItem()">إضافة صنف</button>
-        <div class="notice">عند ربط المشروع بقاعدة بيانات حقيقية، أضف رفع الصور من استديو الهاتف وإشعارات الصوت للطلبات الجديدة.</div>
-      </div>
-
-      <!-- 3. الكابتن -->
-      <div id="view-driver" class="card hidden">
-        <h2>لوحة كابتن التوصيل</h2>
-        <p id="driverOrderInfo">بانتظار جاهزية طلب للتوصيل.</p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="btn btn-outline" onclick="acceptOrderByDriver()">قبول الطلب (منع التكرار)</button>
-          <button class="btn btn-primary" onclick="advanceStage()">تحديث إلى المرحلة التالية</button>
-        </div>
-      </div>
-
-      <!-- 4. الإدارة -->
-      <div id="view-admin" class="card hidden">
-        <h2>لوحة الإدارة الخاصة</h2>
-        <div id="adminAuthBox">
-          <label>كلمة مرور الإدارة (للتجربة المحلية فقط — غيّرها في الإنتاج)</label>
-          <input id="adminPass" type="password" placeholder="أدخل كلمة المرور" />
-          <button class="btn btn-primary" onclick="unlockAdmin()">دخول</button>
-        </div>
-        <div id="adminPanel" class="hidden">
-          <table>
-            <thead>
-              <tr>
-                <th>الطلب</th>
-                <th>النشاط</th>
-                <th>الدفع</th>
-                <th>المرحلة الحالية</th>
-              </tr>
-            </thead>
-            <tbody id="adminOrdersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>تواصل معنا</h3>
-        <p>لأي استفسار أو مساعدة للزبائن أو الكباتن أو المحلات: <strong>0946847127</strong></p>
-        <a class="btn btn-wa" href="https://wa.me/218946847127" target="_blank" rel="noopener">
-          تواصل معنا عبر واتساب
-        </a>
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h3 class="font-bold text-blue-800 mb-3">الطلبات الواردة</h3>
+        <div id="shop-orders-list" class="space-y-3"></div>
       </div>
     </section>
+
+    <!-- 6. واجهة كابتن التوصيل -->
+    <section id="view-captain" class="hidden-view space-y-6">
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-lg text-blue-800">الطلبات الجاهزة للتوصيل</h2>
+          <button onclick="getGPSLocation('captain')" class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg font-bold">📡 مشاركة موقعي</button>
+        </div>
+        <div id="captain-orders-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 7. لوحة الإدارة الخاصة -->
+    <section id="view-admin" class="hidden-view space-y-6">
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h2 class="font-bold text-lg text-blue-900 mb-3">تحديث شعار الأبياري الأصلي</h2>
+        <label class="inline-block bg-blue-100 text-blue-800 font-bold px-4 py-2 rounded-xl cursor-pointer text-sm">
+          رفع الشعار الجديد (يظهر في كل الواجهات)
+          <input type="file" accept="image/*" onchange="updateLogo(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h3 class="font-bold text-blue-900 mb-3">جميع الحسابات المسجلة</h3>
+        <div id="admin-users-list" class="space-y-2 text-sm"></div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-100">
+        <h3 class="font-bold text-blue-900 mb-3">إدارة الطلبات</h3>
+        <div id="admin-orders-list" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
   </main>
 
+  <!-- شريط الدعم الفني الثابت -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-white border-t border-blue-100 py-2 px-4 flex justify-between items-center text-xs max-w-5xl mx-auto">
+    <span class="text-slate-600">الدعم الفني: <strong>0946847127</strong></span>
+    <a href="https://wa.me/218946847127" target="_blank" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-bold">تواصل معنا عبر واتساب</a>
+  </footer>
+
   <script>
-    const STAGES = [
-      "1. تم استلام الطلب",
-      "2. الطلب قيد التجهيز",
-      "3. الطلب جاهز للاستلام",
-      "4. تم استلام الطلب من كابتن التوصيل",
-      "5. الكابتن في الطريق إلى الزبون",
-      "6. الكابتن وصل إلى منزل الزبون",
-      "7. تم تسليم الطلب للزبون"
+    // ============================================================
+    // إعدادات البيانات (يمكنك ربط مفاتيح Firebase الحقيقية هنا لاحقاً)
+    // ============================================================
+    const ORDER_STAGES = [
+      "تم استلام الطلب",
+      "الطلب قيد التجهيز",
+      "الطلب جاهز للاستلام",
+      "تم استلام الطلب من كابتن التوصيل",
+      "الكابتن في الطريق إلى الزبون",
+      "الكابتن وصل إلى منزل الزبون",
+      "تم تسليم الطلب للزبون"
     ];
 
-    const DEFAULT_ITEMS = [
-      { id: 1, shop: "مطعم الواحة", type: "مطعم", name: "وجبة مشاوي", price: 45 },
-      { id: 2, shop: "صيدلية الشفاء", type: "صيدلية", name: "مستلزمات إسعاف", price: 18 },
-      { id: 3, shop: "كافيه النسيم", type: "كافيه", name: "قهوة مختصة", price: 12 }
-    ];
-
-    const state = JSON.parse(localStorage.getItem("abyar_demo_v1") || "null") || {
-      items: DEFAULT_ITEMS,
-      order: null,
-      driverAccepted: false
+    let db = JSON.parse(localStorage.getItem('abyari_db')) || {
+      logo: '',
+      adminPass: 'admin1234',
+      users: [],
+      items: [],
+      orders: [],
+      notifs: []
     };
 
-    function save() {
-      localStorage.setItem("abyar_demo_v1", JSON.stringify(state));
+    let currentUser = null;
+    let cart = [];
+    let customerMap = null;
+
+    function saveDB() {
+      localStorage.setItem('abyari_db', JSON.stringify(db));
     }
 
-    function enterApp() {
-      document.getElementById("welcomeScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      render();
+    function applyLogo() {
+      if (db.logo) {
+        document.getElementById('global-logo').src = db.logo;
+        document.getElementById('welcome-logo').src = db.logo;
+      }
     }
 
-    function switchView(name) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
-      ["customer", "merchant", "driver", "admin"].forEach(v => {
-        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
-      });
-      render();
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
     }
 
-    function placeOrder(itemId) {
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) return;
-      state.order = {
-        id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
-        itemName: item.name,
-        shop: item.shop,
-        price: item.price,
-        stageIndex: 0
+    function addNotif(text, targetRole) {
+      db.notifs.unshift({ id: Date.now(), text, targetRole, time: new Date().toLocaleTimeString('ar-LY') });
+      saveDB();
+      updateNotifBadge();
+    }
+
+    function updateNotifBadge() {
+      if (!currentUser) return;
+      const list = db.notifs.filter(n => n.targetRole === currentUser.role || n.targetRole === 'all');
+      document.getElementById('notif-count').innerText = list.length;
+      document.getElementById('notif-list').innerHTML = list.map(n =>
+        `<div class="p-2 bg-blue-50 rounded-lg"><p>${n.text}</p><span class="text-xs text-slate-400">${n.time}</span></div>`
+      ).join('') || '<p class="text-slate-400">لا توجد إشعارات</p>';
+    }
+
+    function toggleNotifications() {
+      document.getElementById('notif-panel').classList.toggle('hidden');
+    }
+
+    function clearNotifs() {
+      db.notifs = [];
+      saveDB();
+      updateNotifBadge();
+    }
+
+    function showView(id) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden-view'));
+      document.getElementById(id).classList.remove('hidden-view');
+    }
+
+    function goHome() {
+      if (!currentUser) return showView('view-welcome');
+      showView('view-' + currentUser.role);
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 py-2 rounded-lg font-bold bg-blue-700 text-white' : 'flex-1 py-2 rounded-lg font-bold text-blue-700';
+      document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 py-2 rounded-lg font-bold bg-blue-700 text-white' : 'flex-1 py-2 rounded-lg font-bold text-blue-700';
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const user = {
+        id: Date.now(),
+        name: document.getElementById('reg-name').value,
+        phone: document.getElementById('reg-phone').value,
+        role: document.getElementById('reg-role').value,
+        address: document.getElementById('reg-address').value,
+        pass: document.getElementById('reg-pass').value,
+        active: true,
+        subStatus: 'في انتظار الدفع'
       };
-      state.driverAccepted = false;
-      save();
-      render();
-      alert("تم تأكيد الطلب (" + state.order.id + ") — الدفع نقداً عند الاستلام.");
+      if (db.users.find(u => u.phone === user.phone)) return alert('رقم الهاتف مسجل مسبقاً');
+      db.users.push(user);
+      addNotif(`تم تسجيل حساب جديد: ${user.name} (${user.role})`, 'admin');
+      saveDB();
+      loginSuccess(user);
     }
 
-    function addMerchantItem() {
-      const name = document.getElementById("newItemName").value.trim();
-      const price = Number(document.getElementById("newItemPrice").value);
-      if (!name || !price) return;
-      state.items.push({ id: Date.now(), shop: "محلي", type: "متجر", name, price });
-      document.getElementById("newItemName").value = "";
-      document.getElementById("newItemPrice").value = "";
-      save();
-      render();
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value;
+      const pass = document.getElementById('login-pass').value;
+      const user = db.users.find(u => u.phone === phone && u.pass === pass);
+      if (!user) return alert('بيانات الدخول غير صحيحة');
+      if (!user.active) return alert('هذا الحساب معطل من قبل الإدارة');
+      loginSuccess(user);
     }
 
-    function acceptOrderByDriver() {
-      if (!state.order) return alert("لا يوجد طلب متاح.");
-      if (state.driverAccepted) return alert("تم استلام هذا الطلب من كابتن آخر بالفعل.");
-      state.driverAccepted = true;
-      save();
-      render();
+    function handleAdminLogin() {
+      const pass = document.getElementById('admin-pass-input').value;
+      if (pass !== db.adminPass) return alert('كلمة مرور الإدارة غير صحيحة');
+      loginSuccess({ id: 0, name: 'الإدارة العامة', role: 'admin' });
     }
 
-    function advanceStage() {
-      if (!state.order) return;
-      if (state.order.stageIndex < STAGES.length - 1) {
-        state.order.stageIndex += 1;
-        save();
-        render();
-      }
+    function loginSuccess(user) {
+      currentUser = user;
+      document.getElementById('user-badge').innerText = user.name;
+      document.getElementById('user-badge').classList.remove('hidden');
+      document.getElementById('notif-btn').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.remove('hidden');
+      updateNotifBadge();
+      showView('view-' + user.role);
+      if (user.role === 'customer') renderCustomer();
+      if (user.role === 'shop') renderShop();
+      if (user.role === 'captain') renderCaptain();
+      if (user.role === 'admin') renderAdmin();
     }
 
-    function unlockAdmin() {
-      const pass = document.getElementById("adminPass").value;
-      if (pass.length < 4) return alert("أدخل كلمة مرور قوية.");
-      document.getElementById("adminAuthBox").classList.add("hidden");
-      document.getElementById("adminPanel").classList.remove("hidden");
-      render();
+    function logout() {
+      currentUser = null;
+      document.getElementById('user-badge').classList.add('hidden');
+      document.getElementById('notif-btn').classList.add('hidden');
+      document.getElementById('logout-btn').classList.add('hidden');
+      document.getElementById('notif-panel').classList.add('hidden');
+      showView('view-welcome');
     }
 
-    function render() {
-      const grid = document.getElementById("catalogGrid");
-      grid.innerHTML = state.items.map(i => `
-        <div class="item">
-          <div><strong>${i.name}</strong></div>
-          <div style="color: var(--muted); font-size: 0.88rem;">${i.shop} • ${i.type}</div>
-          <div class="price" style="margin: 8px 0;">${i.price} د.ل</div>
-          <button class="btn btn-primary" onclick="placeOrder(${i.id})">إضافة وتأكيد الطلب</button>
+    function getGPSLocation(type) {
+      if (!navigator.geolocation) return alert('المتصفح لا يدعم GPS');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        if (type === 'customer' && customerMap) {
+          customerMap.setView([latitude, longitude], 15);
+          L.marker([latitude, longitude]).addTo(customerMap).bindPopup('موقعك الحالي').openPopup();
+        }
+        alert('تم تحديد الموقع بنجاح');
+      }, () => alert('يرجى السماح بالوصول إلى الموقع'));
+    }
+
+    function initCustomerMap() {
+      setTimeout(() => {
+        if (customerMap) return;
+        customerMap = L.map('customer-map').setView([32.1194, 20.0868], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(customerMap);
+      }, 200);
+    }
+
+    function renderCustomer() {
+      initCustomerMap();
+      const list = document.getElementById('shops-list');
+      list.innerHTML = db.items.filter(i => !i.hidden).map(i => `
+        <div class="border rounded-xl p-3 flex gap-3 items-center bg-blue-50/40">
+          <img src="${i.img || 'https://via.placeholder.com/70'}" class="w-16 h-16 rounded-lg object-cover" />
+          <div class="flex-1">
+            <h4 class="font-bold text-sm">${i.name}</h4>
+            <p class="text-xs text-slate-500">${i.desc || ''}</p>
+            <p class="text-blue-700 font-bold text-sm">${i.price} د.ل</p>
+          </div>
+          <button onclick="addToCart(${i.id})" class="bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg">+</button>
         </div>
-      `).join("");
-
-      const summary = document.getElementById("orderSummary");
-      const stagesBox = document.getElementById("stagesBox");
-      const driverInfo = document.getElementById("driverOrderInfo");
-      const adminBody = document.getElementById("adminOrdersBody");
-
-      if (!state.order) {
-        summary.textContent = "لا يوجد طلب مؤكد بعد.";
-        stagesBox.innerHTML = "";
-        driverInfo.textContent = "بانتظار جاهزية طلب للتوصيل.";
-        adminBody.innerHTML = "<tr><td colspan='4'>لا توجد طلبات مسجلة.</td></tr>";
-        return;
-      }
-
-      const o = state.order;
-      summary.innerHTML = `رقم الطلب: <strong>${o.id}</strong> — ${o.itemName} من ${o.shop} (${o.price} د.ل) — <strong>${STAGES[o.stageIndex]}</strong>`;
-      stagesBox.innerHTML = STAGES.map((label, idx) => `
-        <div class="stage ${idx <= o.stageIndex ? "done" : ""}">${label}</div>
-      `).join("");
-
-      driverInfo.innerHTML = `الطلب <strong>${o.id}</strong> (${o.shop}) — الحالة: <strong>${STAGES[o.stageIndex]}</strong> ${state.driverAccepted ? "— (مقبول من كابتن)" : ""}`;
-
-      adminBody.innerHTML = `
-        <tr>
-          <td>${o.id}</td>
-          <td>${o.shop}</td>
-          <td>نقداً عند الاستلام</td>
-          <td>${STAGES[o.stageIndex]}</td>
-        </tr>
-      `;
+      `).join('') || '<p class="text-slate-400 text-sm">لا توجد أصناف حالياً</p>';
+      renderCustomerOrders();
     }
+
+    function addToCart(id) {
+      const item = db.items.find(i => i.id === id);
+      if (item) {
+        cart.push(item);
+        renderCart();
+      }
+    }
+
+    function renderCart() {
+      const delivery = cart.length ? 5 : 0;
+      const sum = cart.reduce((a, b) => a + Number(b.price), 0) + delivery;
+      document.getElementById('cart-items').innerHTML = cart.map((c, idx) =>
+        `<div class="flex justify-between"><span>${c.name}</span><span>${c.price} د.ل <button onclick="cart.splice(${idx},1);renderCart()" class="text-red-500">✕</button></span></div>`
+      ).join('') || 'السلة فارغة';
+      document.getElementById('cart-total').innerText = sum + ' د.ل';
+    }
+
+    function placeOrder() {
+      if (!cart.length) return alert('السلة فارغة');
+      const order = {
+        id: Date.now(),
+        customerName: currentUser.name,
+        customerPhone: currentUser.phone,
+        address: document.getElementById('order-address').value || currentUser.address,
+        items: [...cart],
+        total: cart.reduce((a, b) => a + Number(b.price), 0) + 5,
+        stage: 0,
+        captainName: null
+      };
+      db.orders.unshift(order);
+      cart = [];
+      renderCart();
+      addNotif(`طلب جديد من ${order.customerName} بقيمة ${order.total} د.ل`, 'shop');
+      addNotif(`طلب جديد #${order.id}`, 'admin');
+      playBeep();
+      saveDB();
+      renderCustomerOrders();
+      alert('تم تأكيد الطلب بنجاح! الدفع نقداً عند الاستلام.');
+    }
+
+    function renderCustomerOrders() {
+      const mine = db.orders.filter(o => o.customerPhone === currentUser.phone);
+      document.getElementById('customer-orders').innerHTML = mine.map(o => `
+        <div class="border rounded-xl p-3 text-sm bg-slate-50">
+          <div class="flex justify-between font-bold mb-1">
+            <span>طلب #${String(o.id).slice(-4)}</span>
+            <span class="text-blue-700">${ORDER_STAGES[o.stage]}</span>
+          </div>
+          <p class="text-xs text-slate-600">الكابتن: ${o.captainName || 'لم يُعيّن بعد'}</p>
+          <p class="text-xs text-slate-600">الإجمالي: ${o.total} د.ل (نقداً عند الاستلام)</p>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-sm">لا توجد طلبات</p>';
+    }
+
+    function addItem(e) {
+      e.preventDefault();
+      const file = document.getElementById('item-img').files[0];
+      const saveNew = (imgData) => {
+        db.items.unshift({
+          id: Date.now(),
+          shopId: currentUser.id,
+          name: document.getElementById('item-name').value,
+          price: document.getElementById('item-price').value,
+          desc: document.getElementById('item-desc').value,
+          img: imgData,
+          hidden: false
+        });
+        saveDB();
+        renderShop();
+        e.target.reset();
+      };
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveNew(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveNew('');
+      }
+    }
+
+    function renderShop() {
+      document.getElementById('shop-items-list').innerHTML = db.items.map(i => `
+        <div class="border rounded-xl p-3 flex justify-between items-center text-sm">
+          <div><strong>${i.name}</strong> - ${i.price} د.ل</div>
+          <button onclick="db.items=db.items.filter(x=>x.id!==${i.id});saveDB();renderShop()" class="text-red-500 text-xs">حذف</button>
+        </div>
+      `).join('');
+      document.getElementById('shop-orders-list').innerHTML = db.orders.map(o => `
+        <div class="border rounded-xl p-3 text-sm bg-blue-50/40">
+          <p class="font-bold">طلب #${String(o.id).slice(-4)} - ${o.customerName} (${o.total} د.ل)</p>
+          <p class="text-xs mb-2">الحالة: ${ORDER_STAGES[o.stage]}</p>
+          <div class="flex gap-2">
+            <button onclick="updateOrderStage(${o.id}, 1)" class="bg-amber-500 text-white px-2.5 py-1 rounded text-xs">قيد التجهيز</button>
+            <button onclick="updateOrderStage(${o.id}, 2)" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs">جاهز للاستلام</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-sm">لا توجد طلبات</p>';
+    }
+
+    function updateOrderStage(id, stage) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.stage = stage;
+      if (stage === 2) addNotif(`طلب جاهز للاستلام #${String(id).slice(-4)}`, 'captain');
+      saveDB();
+      if (currentUser.role === 'shop') renderShop();
+      if (currentUser.role === 'captain') renderCaptain();
+      if (currentUser.role === 'admin') renderAdmin();
+    }
+
+    function renderCaptain() {
+      document.getElementById('captain-orders-list').innerHTML = db.orders.filter(o => o.stage >= 2 && o.stage < 6).map(o => `
+        <div class="border rounded-xl p-3 text-sm bg-slate-50">
+          <p class="font-bold">طلب #${String(o.id).slice(-4)} - ${o.customerName}</p>
+          <p class="text-xs">العنوان: ${o.address}</p>
+          <p class="text-xs mb-2">الحالة: ${ORDER_STAGES[o.stage]}</p>
+          <div class="flex flex-wrap gap-2">
+            ${!o.captainName ? `<button onclick="claimOrder(${o.id})" class="bg-blue-700 text-white px-3 py-1 rounded text-xs">قبول التوصيل</button>` : ''}
+            ${o.captainName === currentUser.name ? `
+              <button onclick="updateOrderStage(${o.id}, 4)" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">في الطريق</button>
+              <button onclick="updateOrderStage(${o.id}, 5)" class="bg-amber-500 text-white px-2 py-1 rounded text-xs">وصلت للمنزل</button>
+              <button onclick="updateOrderStage(${o.id}, 6)" class="bg-emerald-600 text-white px-2 py-1 rounded text-xs">تم التسليم</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-sm">لا توجد طلبات متاحة حالياً</p>';
+    }
+
+    function claimOrder(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (o.captainName) return alert('تم استلام الطلب من كابتن آخر');
+      o.captainName = currentUser.name;
+      o.stage = 3;
+      addNotif(`الكابتن ${currentUser.name} استلم الطلب #${String(id).slice(-4)}`, 'customer');
+      saveDB();
+      renderCaptain();
+    }
+
+    function updateLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        db.logo = reader.result;
+        saveDB();
+        applyLogo();
+        alert('تم تحديث شعار الأبياري في جميع الواجهات');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdmin() {
+      document.getElementById('admin-users-list').innerHTML = db.users.map(u => `
+        <div class="border p-2 rounded-lg flex justify-between items-center">
+          <span><strong>${u.name}</strong> (${u.role}) - ${u.phone}</span>
+          <button onclick="db.users=db.users.filter(x=>x.id!==${u.id});saveDB();renderAdmin()" class="text-red-500 text-xs">حذف</button>
+        </div>
+      `).join('') || '<p class="text-slate-400">لا توجد حسابات بعد</p>';
+
+      document.getElementById('admin-orders-list').innerHTML = db.orders.map(o => `
+        <div class="border p-2 rounded-lg">
+          طلب #${String(o.id).slice(-4)} | ${o.customerName} | ${o.total} د.ل | <strong>${ORDER_STAGES[o.stage]}</strong>
+        </div>
+      `).join('') || '<p class="text-slate-400">لا توجد طلبات بعد</p>';
+    }
+
+    applyLogo();
   </script>
 </body>
 </html>
