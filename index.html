@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأبياري | منصة التوصيل الإلكتروني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { --primary:#0b5ed7; --dark:#084298; --soft:#e7f1ff; --bg:#f4f8fc; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#dbe7f5; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Cairo',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .welcome { min-height:100vh; display:grid; place-items:center; padding:24px; background:linear-gradient(160deg,var(--dark),var(--primary) 60%,#38bdf8); color:#fff; }
+    .welcome-card { width:100%; max-width:520px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); border-radius:26px; padding:32px 24px; text-align:center; }
+    .logo { width:78px; height:78px; margin:0 auto 16px; border-radius:22px; background:#fff; color:var(--dark); display:grid; place-items:center; font-size:2.2rem; font-weight:800; }
+    .tagline { margin:14px 0 22px; padding:10px; border-radius:12px; background:rgba(255,255,255,.18); font-weight:800; }
+    .btn-start { width:100%; padding:13px; border:0; border-radius:14px; background:#fff; color:var(--dark); font-family:inherit; font-size:1.08rem; font-weight:800; cursor:pointer; }
+    header { position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--border); }
+    .wrap { max-width:1200px; margin:0 auto; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    main { max-width:1200px; margin:0 auto; padding:18px 16px 60px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .tab { border:1px solid var(--border); background:#fff; padding:8px 12px; border-radius:10px; font-family:inherit; font-weight:700; cursor:pointer; }
+    .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; overflow-x:auto; }
+    .meta { color:var(--muted); font-size:.9rem; margin-bottom:8px; }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-weight:700; margin-bottom:4px; font-size:.9rem; }
+    .field input,.field select,.field textarea { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; }
+    .btn { border:0; border-radius:10px; padding:8px 13px; font-family:inherit; font-weight:700; cursor:pointer; }
+    .btn-p { background:var(--primary); color:#fff; }
+    .btn-o { background:#fff; color:var(--primary); border:1px solid var(--primary); }
+    .btn-ok { background:var(--ok); color:#fff; }
+    .btn-warn { background:var(--warn); color:#fff; }
+    .btn-bad { background:var(--bad); color:#fff; }
+    table { width:100%; border-collapse:collapse; min-width:620px; font-size:.86rem; }
+    th,td { padding:9px; border-bottom:1px solid var(--border); text-align:right; }
+    th { background:var(--soft); color:var(--dark); }
+    #map { height:240px; border-radius:12px; border:1px solid var(--border); margin-top:8px; }
+    .toast { position:fixed; bottom:18px; left:18px; background:var(--dark); color:#fff; padding:11px 16px; border-radius:12px; font-weight:700; opacity:0; transition:.25s; z-index:999; }
+    .toast.show { opacity:1; }
+    .hidden { display:none !important; }
+  </style>
+  <script>
+    window.alabyariOpenApp = function () {
+      document.getElementById("welcome")?.classList.add("hidden");
+      document.getElementById("app")?.classList.remove("hidden");
+    };
+  </script>
+</head>
+<body>
+  <section id="welcome" class="welcome">
+    <div class="welcome-card">
+      <div class="logo">أ</div>
+      <h1>أهلاً بيك في الأبياري 💙</h1>
+      <p>كل اللي تحتاجه أقرب ليك!</p>
+      <p>اطلب من مكانك وخلي الباقي علينا، نوصلولك طلبك بكل سهولة وسرعة.</p>
+      <div class="tagline">الأبياري.. طلبك علينا وتوصيلك علينا</div>
+      <button class="btn-start" type="button" onclick="window.alabyariOpenApp()">ابدأ الآن</button>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <header>
+      <div class="wrap">
+        <strong>الأبياري</strong>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="sound-btn" class="btn btn-o" type="button" onclick="toggleSound()">الصوت: مفعّل</button>
+          <span id="user-lbl" class="meta" style="margin:0;">غير مسجل</span>
+          <button id="logout-btn" class="btn btn-bad hidden" type="button" onclick="logout()">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-box" class="card" style="max-width:520px;margin:20px auto;">
+        <h2 style="margin-bottom:10px;">تسجيل الدخول أو إنشاء حساب</h2>
+        <div class="tabs">
+          <button id="m-login" class="tab active" type="button" onclick="setMode('login')">دخول</button>
+          <button id="m-signup" class="tab" type="button" onclick="setMode('signup')">حساب جديد</button>
+        </div>
+        <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" /></div>
+        <div class="field"><label>كلمة المرور</label><input id="pass" type="password" /></div>
+        <div id="extra" class="hidden">
+          <div class="field"><label>النوع</label><select id="role"><option value="customer">زبون</option><option value="store">محل</option><option value="courier">كابتن</option></select></div>
+          <div class="field"><label>الاسم</label><input id="name" type="text" /></div>
+          <div class="field"><label>الهاتف</label><input id="phone" type="tel" /></div>
+          <div class="field"><label>العنوان</label><input id="addr" type="text" /></div>
+        </div>
+        <button id="auth-btn" class="btn btn-p" style="width:100%;" type="button" onclick="authSubmit()">دخول</button>
+      </section>
+
+      <section id="panel" class="hidden">
+        <div class="tabs">
+          <button class="tab" data-t="customer" onclick="openTab('customer')">الزبون</button>
+          <button class="tab" data-t="store" onclick="openTab('store')">المحل</button>
+          <button class="tab" data-t="courier" onclick="openTab('courier')">الكابتن</button>
+          <button class="tab" data-t="admin" onclick="openTab('admin')">لوحة المديرة</button>
+          <button class="tab" data-t="notifs" onclick="openTab('notifs')">الإشعارات</button>
+        </div>
+
+        <div id="t-customer" class="hidden">
+          <div class="grid">
+            <div class="card"><h3>المحلات النشطة</h3><div id="stores-view"></div></div>
+            <div class="card">
+              <h3>السلة (الدفع نقداً عند الاستلام)</h3>
+              <div id="cart-view" class="meta">السلة فارغة.</div>
+              <div class="field"><label>العنوان</label><input id="o-addr" type="text" /></div>
+              <button class="btn btn-o" type="button" onclick="getGPS()">تحديد موقعي GPS</button>
+              <div id="map"></div>
+              <button class="btn btn-p" style="width:100%;margin-top:10px;" type="button" onclick="makeOrder()">تأكيد الطلب</button>
+            </div>
+          </div>
+          <div class="card"><h3>طلباتي</h3><table><thead><tr><th>الرقم</th><th>المحل</th><th>الكابتن</th><th>الحالة</th></tr></thead><tbody id="my-orders"></tbody></table></div>
+        </div>
+
+        <div id="t-store" class="hidden">
+          <div class="card">
+            <h3>إضافة صنف</h3>
+            <div class="grid">
+              <div class="field"><label>الاسم</label><input id="p-name" type="text" /></div>
+              <div class="field"><label>السعر (د.ل)</label><input id="p-price" type="number" step="0.5" /></div>
+            </div>
+            <button class="btn btn-p" type="button" onclick="addProd()">حفظ الصنف</button>
+          </div>
+          <div class="card"><h3>طلبات المحل</h3><div id="store-orders"></div></div>
+        </div>
+
+        <div id="t-courier" class="hidden">
+          <div class="card"><h3>الطلبات الجاهزة للتوصيل</h3><div id="c-open"></div><h3>طلباتي</h3><div id="c-mine"></div></div>
+        </div>
+
+        <div id="t-admin" class="hidden">
+          <div class="card"><h3>الاشتراكات اليدوية</h3><table><thead><tr><th>المحل</th><th>الحالة</th><th>الانتهاء</th><th>إجراء</th></tr></thead><tbody id="a-subs"></tbody></table></div>
+          <div class="card"><h3>كل الطلبات</h3><table><thead><tr><th>الرقم</th><th>الزبون</th><th>الكابتن</th><th>المرحلة</th><th>حفظ</th></tr></thead><tbody id="a-orders"></tbody></table></div>
+          <div class="card"><h3>الحسابات</h3><input id="a-q" type="text" placeholder="بحث..." oninput="renderAdmin()" style="width:100%;padding:8px;margin-bottom:8px;" /><table><thead><tr><th>النوع</th><th>الاسم</th><th>الهاتف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="a-accs"></tbody></table></div>
+        </div>
+
+        <div id="t-notifs" class="hidden"><div class="card"><h3>سجل الإشعارات</h3><div id="notif-view"></div></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot, serverTimestamp, runTransaction, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCP4Ynn207eNEv5WjvaWQltF8hFtFWV5Zc",
+      authDomain: "alabyari-delivery.firebaseapp.com",
+      projectId: "alabyari-delivery",
+      storageBucket: "alabyari-delivery.appspot.com",
+      messagingSenderId: "518024181580",
+      appId: "1:518024181580:web:dfd6d4be184651ac8041e9"
+    });
+    const auth = getAuth(app), db = getFirestore(app);
+    const ADMIN = "tamyyounis2004@gmail.com";
+    const STAGES = ["تم استلام الطلب","الطلب قيد التجهيز","الطلب جاهز للاستلام","تم استلام الطلب من كابتن التوصيل","الكابتن في الطريق إلى الزبون","الكابتن وصل إلى منزل الزبون","تم تسليم الطلب للزبون"];
+
+    let user = null, isAdmin = false, mode = "login", sound = true;
+    let stores = [], orders = [], customers = [], couriers = [], notifs = [], cart = [];
+    let coords = { lat:32.19, lng:20.60 }, map, marker;
+    const seen = new Set();
+
+    const toast = (m) => { const e = document.getElementById("toast"); e.textContent = m; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 3200); };
+    const beep = () => { if (!sound) return; try { const c = new (AudioContext||webkitAudioContext)(); const o = c.createOscillator(); o.frequency.value=840; o.connect(c.destination); o.start(); setTimeout(()=>{o.stop();c.close();},200); } catch(_){} };
+    window.toggleSound = () => { sound = !sound; document.getElementById("sound-btn").textContent = "الصوت: " + (sound ? "مفعّل" : "موقوف"); };
+    window.setMode = (m) => { mode = m; document.getElementById("m-login").classList.toggle("active",m==="login"); document.getElementById("m-signup").classList.toggle("active",m==="signup"); document.getElementById("extra").classList.toggle("hidden",m!=="signup"); document.getElementById("auth-btn").textContent = m==="login"?"دخول":"حساب جديد"; };
+    window.logout = () => signOut(auth);
+
+    window.authSubmit = async () => {
+      const email = document.getElementById("email").value.trim(), pass = document.getElementById("pass").value;
+      if (mode === "login") return signInWithEmailAndPassword(auth, email, pass);
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      const role = document.getElementById("role").value, name = document.getElementById("name").value.trim(), phone = document.getElementById("phone").value.trim(), address = document.getElementById("addr").value.trim();
+      const col = role === "customer" ? "customers" : role === "store" ? "stores" : "couriers";
+      await setDoc(doc(db, col, cred.user.uid), { ownerUid:cred.user.uid, name, phone, address, approved:false, disabled:false, available:true, products:[], subscriptionStatus:"pending_payment", subscriptionEnd:"", createdAt:serverTimestamp() });
+    };
+
+    window.openTab = (t) => {
+      ["customer","store","courier","admin","notifs"].forEach(k => document.getElementById("t-"+k)?.classList.toggle("hidden",k!==t));
+      document.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("active",b.dataset.t===t));
+      if (t === "customer") setTimeout(() => {
+        if (!map && typeof L !== "undefined") {
+          map = L.map("map").setView([coords.lat, coords.lng], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+          marker = L.marker([coords.lat, coords.lng], {draggable:true}).addTo(map);
+          marker.on("dragend", () => { const p = marker.getLatLng(); coords = {lat:p.lat,lng:p.lng}; });
+        } else map?.invalidateSize();
+      }, 100);
+    };
+
+    window.getGPS = () => navigator.geolocation?.getCurrentPosition(p => { coords={lat:p.coords.latitude,lng:p.coords.longitude}; marker?.setLatLng([coords.lat,coords.lng]); map?.setView([coords.lat,coords.lng],15); toast("تم تحديد الموقع"); });
+    window.addCart = (sId,pId) => { const s = stores.find(x=>x.id===sId), p = s?.products?.find(x=>x.id===pId); if(!p) return; cart.push({storeId:s.id,storeName:s.name,storeOwnerUid:s.ownerUid||s.id,pickupAddress:s.address||"",id:p.id,name:p.name,price:+p.price}); document.getElementById("cart-view").innerHTML = cart.map(i=>`<div>${i.name} - ${i.price} د.ل</div>`).join(""); };
+
+    window.makeOrder = async () => {
+      if (!user || !cart.length) return toast("السلة فارغة");
+      const first = cart[0], total = cart.reduce((a,b)=>a+b.price,0) + 5;
+      await addDoc(collection(db,"orders"), { orderNumber:"AB-"+Math.floor(10000+Math.random()*90000), customerUid:user.uid, customer:user.email, address:document.getElementById("o-addr").value.trim(), customerLocation:coords, storeId:first.storeId, storeName:first.storeName, storeOwnerUid:first.storeOwnerUid, pickupAddress:first.pickupAddress, courierUid:null, courierName:"بانتظار كابتن", items:cart, total, paymentStatus:"الدفع نقداً عند الاستلام", orderState:"active", status:STAGES[0], createdAt:serverTimestamp() });
+      cart = []; document.getElementById("cart-view").textContent = "السلة فارغة."; toast("تم إرسال الطلب");
+    };
+
+    window.addProd = async () => {
+      const st = stores.find(s=>s.id===user?.uid||s.ownerUid===user?.uid); if(!st) return;
+      const name = document.getElementById("p-name").value.trim(), price = +document.getElementById("p-price").value;
+      if (!name || isNaN(price)) return;
+      await updateDoc(doc(db,"stores",st.id), { products:[...(st.products||[]),{id:String(Date.now()),name,price}] });
+      toast("تمت الإضافة");
+    };
+
+    window.stAct = (id,st) => updateDoc(doc(db,"orders",id), st==="cancel"?{orderState:"cancelled"}:{status:st});
+    window.acceptOrder = async (id) => {
+      try {
+        await runTransaction(db, async tx => {
+          const ref = doc(db,"orders",id), snap = await tx.get(ref);
+          if (!snap.exists() || snap.data().courierUid) throw new Error("taken");
+          tx.update(ref, {courierUid:user.uid, courierName:user.email, status:STAGES[3]});
+        }); toast("تم قبول الطلب");
+      } catch { toast("سبقك كابتن آخر"); }
+    };
+    window.cStage = (id,status) => updateDoc(doc(db,"orders",id), {status, ...(status===STAGES[6]?{orderState:"completed"}:{})});
+    window.renew = (id) => updateDoc(doc(db,"stores",id), {approved:true, subscriptionStatus:"active", subscriptionEnd:new Date(Date.now()+30*86400000).toISOString()});
+    window.saveOrd = (id) => updateDoc(doc(db,"orders",id), {status:document.getElementById("as-"+id).value});
+    window.toggleAcc = (col,id,d) => updateDoc(doc(db,col,id), {disabled:!d});
+
+    function render() {
+      const active = stores.filter(s=>!s.disabled&&s.approved&&s.subscriptionStatus==="active");
+      document.getElementById("stores-view").innerHTML = active.map(s=>`<div class="card"><strong>${s.name}</strong>${(s.products||[]).map(p=>`<div style="display:flex;justify-content:space-between;margin-top:6px;"><span>${p.name} - ${p.price} د.ل</span><button class="btn btn-p" onclick="addCart('${s.id}','${p.id}')">إضافة</button></div>`).join("")}</div>`).join("") || '<div class="meta">لا توجد محلات نشطة.</div>';
+      document.getElementById("my-orders").innerHTML = orders.filter(o=>o.customerUid===user?.uid).map(o=>`<tr><td>${o.orderNumber}</td><td>${o.storeName}</td><td>${o.courierName}</td><td>${o.orderState==="cancelled"?"ملغي":o.status}</td></tr>`).join("");
+      document.getElementById("store-orders").innerHTML = orders.filter(o=>o.storeOwnerUid===user?.uid).map(o=>`<div class="card"><strong>#${o.orderNumber}</strong> (${o.status}) <button class="btn btn-ok" onclick="stAct('${o.id}','${STAGES[1]}')">تجهيز</button> <button class="btn btn-warn" onclick="stAct('${o.id}','${STAGES[2]}')">جاهز</button> <button class="btn btn-bad" onclick="stAct('${o.id}','cancel')">رفض</button></div>`).join("");
+      document.getElementById("c-open").innerHTML = orders.filter(o=>!o.courierUid&&o.status===STAGES[2]&&o.orderState!=="cancelled").map(o=>`<div class="card"><strong>#${o.orderNumber}</strong> ${o.pickupAddress} ← ${o.address} <button class="btn btn-ok" onclick="acceptOrder('${o.id}')">قبول</button></div>`).join("");
+      document.getElementById("c-mine").innerHTML = orders.filter(o=>o.courierUid===user?.uid&&o.orderState!=="completed").map(o=>`<div class="card"><strong>#${o.orderNumber}</strong> ${STAGES.slice(3).map(st=>`<button class="btn btn-o" onclick="cStage('${o.id}','${st}')">${st}</button>`).join(" ")}</div>`).join("");
+      document.getElementById("notif-view").innerHTML = notifs.map(n=>`<div class="card"><strong>${n.title}</strong><div class="meta">${n.body}</div></div>`).join("");
+      if (isAdmin) renderAdmin();
+    }
+
+    window.renderAdmin = () => {
+      document.getElementById("a-subs").innerHTML = stores.map(s=>`<tr><td>${s.name}</td><td>${s.subscriptionStatus}</td><td>${(s.subscriptionEnd||"").slice(0,10)}</td><td><button class="btn btn-ok" onclick="renew('${s.id}')">تجديد</button></td></tr>`).join("");
+      document.getElementById("a-orders").innerHTML = orders.map(o=>`<tr><td>${o.orderNumber}</td><td>${o.customer}</td><td>${o.courierName}</td><td><select id="as-${o.id}">${STAGES.map(st=>`<option ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td><td><button class="btn btn-p" onclick="saveOrd('${o.id}')">حفظ</button></td></tr>`).join("");
+      const q = (document.getElementById("a-q")?.value||"").toLowerCase();
+      const all = [...customers.map(x=>({c:"customers",t:"زبون",...x})),...stores.map(x=>({c:"stores",t:"محل",...x})),...couriers.map(x=>({c:"couriers",t:"كابتن",...x}))].filter(r=>!q||`${r.name||""} ${r.phone||""}`.toLowerCase().includes(q));
+      document.getElementById("a-accs").innerHTML = all.map(r=>`<tr><td>${r.t}</td><td>${r.name||""}</td><td>${r.phone||""}</td><td>${r.disabled?"معطّل":"مفعّل"}</td><td><button class="btn btn-o" onclick="toggleAcc('${r.c}','${r.id}',${!!r.disabled})">${r.disabled?"تفعيل":"تعطيل"}</button></td></tr>`).join("");
+    };
+
+    onSnapshot(collection(db,"stores"), s => { stores = s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+    onAuthStateChanged(auth, u => {
+      user = u; isAdmin = !!(u && u.email === ADMIN);
+      document.getElementById("auth-box").classList.toggle("hidden",!!u);
+      document.getElementById("panel").classList.toggle("hidden",!u);
+      document.getElementById("logout-btn").classList.toggle("hidden",!u);
+      document.getElementById("user-lbl").textContent = u ? u.email : "غير مسجل";
+      document.querySelector('[data-t="admin"]').classList.toggle("hidden",!isAdmin);
+      if (!u) return;
+      openTab(isAdmin ? "admin" : "customer");
+      const oQ = isAdmin ? collection(db,"orders") : query(collection(db,"orders"), where("customerUid","==",u.uid));
+      onSnapshot(oQ, s => { orders = s.docs.map(d=>({id:d.id,...d.data()})); render(); });
+      if (isAdmin) {
+        onSnapshot(collection(db,"customers"), s => { customers = s.docs.map(d=>({id:d.id,...d.data()})); renderAdmin(); });
+        onSnapshot(collection(db,"couriers"), s => { couriers = s.docs.map(d=>({id:d.id,...d.data()})); renderAdmin(); });
+      }
+      const nQ = isAdmin ? collection(db,"notifications") : query(collection(db,"notifications"), where("recipientUid","==",u.uid));
+      onSnapshot(nQ, s => { notifs = s.docs.map(d=>({id:d.id,...d.data()})); notifs.forEach(n=>{ if(!seen.has(n.id)){seen.add(n.id);beep();toast(n.title);} }); render(); });
+    });
+  </script>
+</body>
+</html>
