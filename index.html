@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام الأبياري للتوصيل — النسخة السحابية</title>
+  <title>نظام الأبياري للتوصيل — جميع المجالات التجارية</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { margin: 0; background: #f3f7fc; color: #0f172a; padding-bottom: 88px; }
@@ -70,11 +70,11 @@
     <div class="logo">أ</div>
     <div>
       <h1>نظام الأبياري للتوصيل</h1>
-      <small id="syncBadge">اشتراك المحلات 30 د.ل • الكابتن مجاني • جاري الاتصال...</small>
+      <small id="syncBadge">كل المجالات التجارية • اشتراك 30 د.ل • الكابتن مجاني</small>
     </div>
   </div>
   <div class="top-actions">
-    <button class="icon-btn" type="button" onclick="enableNotifications()">🔔 تفعيل الإشعارات</button>
+    <button class="icon-btn" type="button" onclick="enableNotifications()">🔔 الإشعارات</button>
     <button class="cart-btn" type="button" onclick="openCart()">السلة (<span id="cartCount">0</span>)</button>
   </div>
 </header>
@@ -85,16 +85,19 @@
   <!-- 1. الزبون -->
   <section id="view-customer">
     <div class="hero">
-      <h2>اطلب من الأبياري للباب</h2>
-      <p>تحديد الموقع بالـ GPS • الدفع كاش • خصوصية كاملة للجميع</p>
+      <h2>اطلب من كل مجالات الأبياري للباب</h2>
+      <p>مطاعم • كافيهات • صيدليات • مواد تجميل • مواد تنظيف • ملابس • مواد منزلية • وأي مجال تجاري</p>
       <div class="row">
         <button class="btn btn-white" type="button" onclick="getGPS()">تحديد موقعي بالـ GPS</button>
         <button class="btn btn-outline" type="button" onclick="go('register')">اشتراك / تسجيل</button>
       </div>
       <div class="msg" id="gpsText">الموقع: الأبياري (افتراضي)</div>
     </div>
+
+    <div class="filters" id="catChips"></div>
     <div class="filters" id="storeChips"></div>
     <div class="grid" id="productCards"></div>
+
     <div class="box">
       <h3>متابعة طلباتي</h3>
       <div id="customerOrders"></div>
@@ -104,18 +107,27 @@
   <!-- 2. تسجيل واشتراك -->
   <section id="view-register" class="hidden">
     <form class="box" onsubmit="submitReg(event)">
-      <h3>تسجيل حساب واشتراك</h3>
-      <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. الاشتراك الشهري <strong>30 د.ل</strong> للمحلات والأنشطة الأخرى فقط، والكابتن بدون اشتراك شهري.</p>
+      <h3>تسجيل حساب واشتراك تجاري</h3>
+      <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. الاشتراك الشهري <strong>30 د.ل</strong> لأي مجال تجاري، والكابتن بدون اشتراك شهري.</p>
       <div class="form-grid">
-        <select id="regRole" required>
-          <option value="merchant">صاحب متجر / مطعم (اشتراك 30 د.ل)</option>
-          <option value="other">نشاط / خدمة أخرى (اشتراك 30 د.ل)</option>
+        <select id="regRole" required onchange="toggleRegCategory()">
+          <option value="merchant">نشاط / محل تجاري (اشتراك 30 د.ل)</option>
           <option value="driver">كابتن توصيل (بدون اشتراك شهري)</option>
           <option value="customer">زبون</option>
         </select>
+        <select id="regCat">
+          <option value="مطاعم">مطاعم</option>
+          <option value="كافيهات">كافيهات</option>
+          <option value="صيدليات">صيدليات</option>
+          <option value="مواد تجميل">مواد تجميل</option>
+          <option value="مواد تنظيف">مواد تنظيف</option>
+          <option value="ملابس">ملابس</option>
+          <option value="مواد منزلية">مواد منزلية</option>
+          <option value="أخرى">مجال تجاري آخر</option>
+        </select>
         <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
         <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
-        <input id="regExtra" type="text" placeholder="اسم المتجر أو النشاط / المركبة" />
+        <input id="regExtra" type="text" placeholder="اسم المحل أو النشاط التجاري" />
       </div>
       <button class="btn btn-blue" style="margin-top:12px;width:100%" type="submit">إرسال طلب التسجيل</button>
     </form>
@@ -126,28 +138,28 @@
     </div>
   </section>
 
-  <!-- 3. المحلات -->
+  <!-- 3. المحلات والأنشطة التجارية -->
   <section id="view-merchant" class="hidden">
     <div class="box">
       <div class="row">
         <div>
-          <h3>لوحة المحلات والمطاعم</h3>
-          <small style="color:#64748b">الاشتراك الشهري: 30 د.ل • بيانات الزبائن مخفية عن المحل</small>
+          <h3>لوحة المحلات والأنشطة التجارية</h3>
+          <small style="color:#64748b">اشتراك شهري 30 د.ل • بيانات الزبائن مخفية عن المحل</small>
         </div>
-        <select id="merchantStore" style="max-width:240px" onchange="renderMerchant()"></select>
+        <select id="merchantStore" style="max-width:280px" onchange="renderMerchant()"></select>
       </div>
     </div>
     <form class="box" onsubmit="addProduct(event)">
-      <h3>إضافة صنف جديد</h3>
+      <h3>إضافة منتج أو خدمة جديدة</h3>
       <div class="form-grid">
-        <input id="pName" type="text" required placeholder="اسم الصنف" />
+        <input id="pName" type="text" required placeholder="اسم المنتج أو الخدمة" />
         <input id="pPrice" type="number" step="0.5" min="1" required placeholder="السعر (د.ل)" />
-        <input id="pCat" type="text" placeholder="التصنيف" />
+        <input id="pCat" type="text" placeholder="المجال / التصنيف (مثال: ملابس، مواد منزلية...)" />
         <input id="pImgUrl" type="url" placeholder="رابط صورة (اختياري)" />
       </div>
       <div class="row" style="margin-top:10px">
         <input id="pFile" type="file" accept="image/*" onchange="readFile(this)" />
-        <button class="btn btn-blue" type="submit">حفظ الصنف</button>
+        <button class="btn btn-blue" type="submit">حفظ المنتج</button>
       </div>
       <img id="pPreview" class="hidden" style="width:72px;height:72px;object-fit:cover;border-radius:12px;margin-top:10px" alt="معاينة" />
     </form>
@@ -156,7 +168,7 @@
       <div id="merchantOrders"></div>
     </div>
     <div class="box">
-      <h3>أصناف المحل</h3>
+      <h3>منتجات النشاط</h3>
       <div class="grid" id="merchantProducts"></div>
     </div>
   </section>
@@ -199,11 +211,11 @@
         <div class="stat"><span>اشتراكات معلقة (30 د.ل)</span><b id="aPending">0</b></div>
         <div class="stat light"><span>إجمالي الاشتراكات</span><b id="aSubTotal">0 د.ل</b></div>
         <div class="stat light"><span>الطلبات</span><b id="aOrders">0</b></div>
-        <div class="stat light"><span>المشتركون المعتمدون</span><b id="aMembers">0</b></div>
+        <div class="stat light"><span>الأنشطة المعتمدة</span><b id="aMembers">0</b></div>
       </div>
 
       <div class="box">
-        <h3>طلبات التسجيل والاشتراك (30 د.ل للمحلات وغيرها)</h3>
+        <h3>طلبات التسجيل والاشتراك (30 د.ل للمجالات التجارية)</h3>
         <div id="adminRegList"></div>
       </div>
 
@@ -252,13 +264,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 (function () {
-  const KEY = "alabyari_cloud_v1";
+  const KEY = "alabyari_cloud_v3";
   const DELIVERY_FEE = 5;
   const MONTHLY_SUB_FEE = 30;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
   const ADMIN_PASS_PLAIN = "091106051413112004";
   const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل"];
-  const ROLE_LABEL = { merchant: "متجر / مطعم", other: "نشاط / خدمة", driver: "كابتن توصيل", customer: "زبون" };
+  const ROLE_LABEL = { merchant: "نشاط تجاري", driver: "كابتن توصيل", customer: "زبون" };
+  const CATEGORIES = ["الكل", "مطاعم", "كافيهات", "صيدليات", "مواد تجميل", "مواد تنظيف", "ملابس", "مواد منزلية"];
   const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#dbeafe"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#1d4ed8" font-size="24" font-family="Arial">الأبياري</text></svg>');
 
   const firebaseConfig = {
@@ -276,19 +289,33 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   const stateDocRef = doc(firestore, "alabyari_state", "main");
 
   const SEED = {
-    stores: [{ id: "s1", name: "مطعم الأبياري", subFee: MONTHLY_SUB_FEE, paid: true }],
+    stores: [
+      { id: "s1", name: "مطعم الأبياري", cat: "مطاعم", subFee: MONTHLY_SUB_FEE, paid: true },
+      { id: "s2", name: "كافيه الأبياري", cat: "كافيهات", subFee: MONTHLY_SUB_FEE, paid: true },
+      { id: "s3", name: "صيدلية الأبياري", cat: "صيدليات", subFee: MONTHLY_SUB_FEE, paid: true },
+      { id: "s4", name: "ركن الجمال ومواد التجميل", cat: "مواد تجميل", subFee: MONTHLY_SUB_FEE, paid: true },
+      { id: "s5", name: "مركز مواد التنظيف", cat: "مواد تنظيف", subFee: MONTHLY_SUB_FEE, paid: true },
+      { id: "s6", name: "معرض الملابس العصرية", cat: "ملابس", subFee: MONTHLY_SUB_FEE, paid: true },
+      { id: "s7", name: "بيت الأبياري للمواد المنزلية", cat: "مواد منزلية", subFee: MONTHLY_SUB_FEE, paid: true }
+    ],
     drivers: [{ id: "d1", name: "كابتن سالم", subFee: 0, paid: true }],
     members: [],
     registrations: [],
     products: [
-      { id: "p1", storeId: "s1", name: "وجبة شاورما", price: 18, cat: "وجبات", img: FALLBACK_IMG },
-      { id: "p2", storeId: "s1", name: "برجر لحم", price: 22, cat: "وجبات", img: FALLBACK_IMG }
+      { id: "p1", storeId: "s1", name: "وجبة شاورما", price: 18, cat: "مطاعم", img: FALLBACK_IMG },
+      { id: "p2", storeId: "s2", name: "قهوة ومشروبات باردة", price: 12, cat: "كافيهات", img: FALLBACK_IMG },
+      { id: "p3", storeId: "s3", name: "مستلزمات صيدلانية", price: 15, cat: "صيدليات", img: FALLBACK_IMG },
+      { id: "p4", storeId: "s4", name: "عطور ومستحضرات تجميل", price: 35, cat: "مواد تجميل", img: FALLBACK_IMG },
+      { id: "p5", storeId: "s5", name: "منظفات ومعقمات منزلية", price: 22, cat: "مواد تنظيف", img: FALLBACK_IMG },
+      { id: "p6", storeId: "s6", name: "طقم ملابس يومية", price: 55, cat: "ملابس", img: FALLBACK_IMG },
+      { id: "p7", storeId: "s7", name: "أواني وأدوات منزلية", price: 40, cat: "مواد منزلية", img: FALLBACK_IMG }
     ],
     orders: []
   };
 
   let db = loadLocal();
   let cart = [];
+  let filterCat = "الكل";
   let filterStore = "all";
   let gps = { lat: 32.1148, lng: 20.0686 };
   let fileImg = "";
@@ -334,15 +361,20 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     notify("الإشعارات", perm === "granted" ? "تم تفعيل إشعارات المتصفح والتطبيق." : "التنبيهات الداخلية والصوتية مفعّلة.");
   };
 
+  window.toggleRegCategory = function () {
+    const role = document.getElementById("regRole").value;
+    document.getElementById("regCat").classList.toggle("hidden", role !== "merchant");
+  };
+
   function normalizeDb(raw) {
     const base = JSON.parse(JSON.stringify(SEED));
     if (!raw || typeof raw !== "object") return base;
     return {
-      stores: Array.isArray(raw.stores) ? raw.stores : base.stores,
-      drivers: Array.isArray(raw.drivers) ? raw.drivers : base.drivers,
+      stores: Array.isArray(raw.stores) && raw.stores.length ? raw.stores : base.stores,
+      drivers: Array.isArray(raw.drivers) && raw.drivers.length ? raw.drivers : base.drivers,
       members: Array.isArray(raw.members) ? raw.members : [],
       registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
-      products: Array.isArray(raw.products) ? raw.products : base.products,
+      products: Array.isArray(raw.products) && raw.products.length ? raw.products : base.products,
       orders: Array.isArray(raw.orders) ? raw.orders : []
     };
   }
@@ -363,9 +395,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     render();
     try {
       await setDoc(stateDocRef, db, { merge: false });
-      setSyncBadge("اشتراك المحلات 30 د.ل • متصل بالسحابة");
+      setSyncBadge("كل المجالات التجارية • متصل بالسحابة");
     } catch {
-      setSyncBadge("اشتراك المحلات 30 د.ل • وضع محلي مؤقت");
+      setSyncBadge("كل المجالات التجارية • وضع محلي مؤقت");
     }
   }
 
@@ -380,7 +412,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       } else {
         await setDoc(stateDocRef, db, { merge: false });
       }
-      setSyncBadge("اشتراك المحلات 30 د.ل • متصل بالسحابة");
+      setSyncBadge("كل المجالات التجارية • متصل بالسحابة");
       onSnapshot(stateDocRef, (docSnap) => {
         if (!docSnap.exists()) return;
         const nextDb = normalizeDb(docSnap.data());
@@ -393,7 +425,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
         render();
       });
     } catch {
-      setSyncBadge("اشتراك المحلات 30 د.ل • تحقق من قواعد Firestore");
+      setSyncBadge("كل المجالات التجارية • تحقق من قواعد Firestore");
     }
   }
 
@@ -405,27 +437,29 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     render();
   };
 
+  window.setFilterCat = function (cat) { filterCat = cat; filterStore = "all"; render(); };
   window.setFilterStore = function (id) { filterStore = id; render(); };
 
   window.submitReg = function (e) {
     e.preventDefault();
     const role = document.getElementById("regRole").value;
+    const cat = document.getElementById("regCat").value;
     const name = document.getElementById("regName").value.trim();
     const phone = document.getElementById("regPhone").value.trim();
     const extra = document.getElementById("regExtra").value.trim();
-    const hasSub = role === "merchant" || role === "other";
-    const fee = hasSub ? MONTHLY_SUB_FEE : 0;
+    const fee = role === "merchant" ? MONTHLY_SUB_FEE : 0;
     db.registrations.unshift({
       id: "REG-" + String(Date.now()).slice(-5),
-      role, name, phone, extra,
+      role, cat, name, phone, extra,
       fee,
-      paid: hasSub,
+      paid: fee > 0,
       status: "pending",
       createdAt: new Date().toLocaleString("ar-LY")
     });
     e.target.reset();
+    toggleRegCategory();
     save();
-    notify("تم إرسال الطلب", fee > 0 ? `تم تسجيل طلب الاشتراك (${fee} د.ل شهرياً).` : "تم إرسال طلب التسجيل.");
+    notify("تم إرسال الطلب", fee > 0 ? `طلب اشتراك تجاري (${fee} د.ل شهرياً).` : "تم إرسال طلب التسجيل.");
   };
 
   window.decideReg = function (id, decision) {
@@ -434,12 +468,18 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     r.status = decision;
     if (decision === "approved") {
       if (r.role === "merchant") {
-        const storeName = r.extra ? `${r.extra}` : `متجر ${r.name}`;
-        if (!db.stores.some(s => s.regId === r.id)) db.stores.push({ id: "s" + Date.now(), name: storeName, subFee: MONTHLY_SUB_FEE, paid: true, regId: r.id });
+        const storeName = r.extra || `نشاط ${r.name}`;
+        if (!db.stores.some(s => s.regId === r.id)) {
+          db.stores.push({ id: "s" + Date.now(), name: storeName, cat: r.cat || "أخرى", subFee: MONTHLY_SUB_FEE, paid: true, regId: r.id });
+        }
       } else if (r.role === "driver") {
-        if (!db.drivers.some(d => d.regId === r.id)) db.drivers.push({ id: "d" + Date.now(), name: r.name, subFee: 0, paid: true, regId: r.id });
+        if (!db.drivers.some(d => d.regId === r.id)) {
+          db.drivers.push({ id: "d" + Date.now(), name: r.name, subFee: 0, paid: true, regId: r.id });
+        }
       } else {
-        if (!db.members.some(m => m.regId === r.id)) db.members.push({ id: "m" + Date.now(), role: r.role, name: r.name, phone: r.phone, subFee: r.fee || 0, regId: r.id });
+        if (!db.members.some(m => m.regId === r.id)) {
+          db.members.push({ id: "m" + Date.now(), role: r.role, name: r.name, phone: r.phone, subFee: 0, regId: r.id });
+        }
       }
     }
     save();
@@ -492,7 +532,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.delCart = function (idx) { cart.splice(idx, 1); updateCart(); openCart(); };
 
   window.sendOrder = function () {
-    if (!cart.length) { alert("أضف أصنافاً للسلة أولاً"); return; }
+    if (!cart.length) { alert("أضف منتجات للسلة أولاً"); return; }
     const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
     const ordId = "ORD-" + String(Date.now()).slice(-5);
     db.orders.unshift({
@@ -520,6 +560,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.addProduct = function (e) {
     e.preventDefault();
     const storeId = document.getElementById("merchantStore").value;
+    const st = db.stores.find(s => s.id === storeId);
     if (!storeId) return;
     const url = document.getElementById("pImgUrl").value.trim();
     const imgSrc = (fileImg && fileImg.length < 350000) ? fileImg : (url || FALLBACK_IMG);
@@ -528,7 +569,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       storeId,
       name: document.getElementById("pName").value.trim(),
       price: Number(document.getElementById("pPrice").value),
-      cat: document.getElementById("pCat").value.trim() || "عام",
+      cat: document.getElementById("pCat").value.trim() || (st ? st.cat : "أخرى"),
       img: imgSrc
     });
     fileImg = "";
@@ -575,14 +616,24 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.resetAll = function () { if (confirm("إعادة ضبط البيانات؟")) { db = JSON.parse(JSON.stringify(SEED)); save(); } };
 
   function renderCustomer() {
-    document.getElementById("storeChips").innerHTML =
-      `<button class="chip ${filterStore==='all'?'active':''}" type="button" onclick="setFilterStore('all')">الكل</button>` +
-      db.stores.map(s => `<button class="chip ${filterStore===s.id?'active':''}" type="button" onclick="setFilterStore('${s.id}')">${s.name}</button>`).join("");
+    document.getElementById("catChips").innerHTML = CATEGORIES.map(c =>
+      `<button class="chip ${filterCat===c?'active':''}" type="button" onclick="setFilterCat('${c}')">${c}</button>`
+    ).join("");
 
-    const list = db.products.filter(p => filterStore === "all" || p.storeId === filterStore);
+    const storesByCat = db.stores.filter(s => filterCat === "الكل" || s.cat === filterCat);
+    document.getElementById("storeChips").innerHTML =
+      `<button class="chip ${filterStore==='all'?'active':''}" type="button" onclick="setFilterStore('all')">كل الأنشطة</button>` +
+      storesByCat.map(s => `<button class="chip ${filterStore===s.id?'active':''}" type="button" onclick="setFilterStore('${s.id}')">${s.name}</button>`).join("");
+
+    const allowedStoreIds = new Set(storesByCat.map(s => s.id));
+    const list = db.products.filter(p => {
+      if (filterStore !== "all") return p.storeId === filterStore;
+      return filterCat === "الكل" || p.cat === filterCat || allowedStoreIds.has(p.storeId);
+    });
+
     document.getElementById("productCards").innerHTML = list.map(p => {
       const st = db.stores.find(s => s.id === p.storeId);
-      return `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="tag">${st ? st.name : "متجر"} • ${p.cat}</div><div class="title">${p.name}</div><div class="row"><span class="price">${p.price} د.ل</span><button class="btn btn-blue" type="button" onclick="addToCart('${p.id}')">أضف للسلة</button></div></div></div>`;
+      return `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="tag">${st ? st.name : "نشاط"} • ${p.cat}</div><div class="title">${p.name}</div><div class="row"><span class="price">${p.price} د.ل</span><button class="btn btn-blue" type="button" onclick="addToCart('${p.id}')">أضف للسلة</button></div></div></div>`;
     }).join("");
 
     document.getElementById("customerOrders").innerHTML = db.orders.length ? db.orders.map(o => {
@@ -600,9 +651,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
   function renderMerchant() {
     const sel = document.getElementById("merchantStore");
-    if (!db.stores.length) { sel.innerHTML = ""; document.getElementById("merchantOrders").innerHTML = "<small>لا توجد متاجر معتمدة</small>"; document.getElementById("merchantProducts").innerHTML = ""; return; }
+    if (!db.stores.length) { sel.innerHTML = ""; document.getElementById("merchantOrders").innerHTML = "<small>لا توجد أنشطة معتمدة</small>"; document.getElementById("merchantProducts").innerHTML = ""; return; }
     const cur = db.stores.some(s => s.id === sel.value) ? sel.value : db.stores[0].id;
-    sel.innerHTML = db.stores.map(s => `<option value="${s.id}" ${s.id===cur?'selected':''}>${s.name}</option>`).join("");
+    sel.innerHTML = db.stores.map(s => `<option value="${s.id}" ${s.id===cur?'selected':''}>${s.name} (${s.cat || "تجاري"})</option>`).join("");
     const sid = sel.value;
 
     const orders = db.orders.filter(o => o.storeId === sid);
@@ -651,12 +702,13 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     document.getElementById("aPending").textContent = pending.length;
     document.getElementById("aSubTotal").textContent = subTotal + " د.ل";
     document.getElementById("aOrders").textContent = db.orders.length;
-    document.getElementById("aMembers").textContent = db.stores.length + db.drivers.length + db.members.length;
+    document.getElementById("aMembers").textContent = db.stores.length;
 
     document.getElementById("adminRegList").innerHTML = db.registrations.length ? db.registrations.map(r => {
       const st = r.status === "approved" ? '<span class="badge ok">مقبول</span>' : r.status === "rejected" ? '<span class="badge no">مرفوض</span>' : '<span class="badge wait">معلق</span>';
       const feeText = (r.fee || 0) > 0 ? `${r.fee} د.ل شهرياً` : "بدون اشتراك شهري";
-      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role} (${feeText}) ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
+      const catText = r.role === "merchant" && r.cat ? ` • ${r.cat}` : "";
+      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role}${catText} (${feeText}) ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
     }).join("") : "<small style='color:#64748b'>لا توجد طلبات اشتراك</small>";
 
     document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => {
