@@ -168,6 +168,7 @@
           <button class="btn btn-blue" type="button" onclick="getGPS()">موقعي</button>
         </div>
       </div>
+      <small style="color:#64748b">رقم الزبون يظهر لك فقط بعد قبول الطلب، ويختفي تلقائياً بعد «تم التوصيل».</small>
     </div>
     <div class="stats">
       <div class="stat"><span>المسلّمة</span><b id="dCount">0</b></div>
@@ -210,7 +211,7 @@
       </div>
 
       <div class="box">
-        <h3>جميع الطلبات</h3>
+        <h3>جميع الطلبات (مع الأرقام والمواقع)</h3>
         <div id="adminOrders"></div>
       </div>
       <div class="row" style="margin-top:12px">
@@ -487,7 +488,13 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
   window.delProduct = function (id) { db.products = db.products.filter(p => p.id !== id); save(); };
   window.setStatus = function (id, st) { const o = db.orders.find(x => x.id === id); if (o) { o.status = st; save(); } };
-  window.takeOrder = function (id) { const o = db.orders.find(x => x.id === id); if (o) { o.driverId = document.getElementById("driverSelect").value; o.status = "في الطريق"; save(); } };
+  window.takeOrder = function (id) {
+    const o = db.orders.find(x => x.id === id);
+    if (!o || o.driverId) return;
+    o.driverId = document.getElementById("driverSelect").value;
+    o.status = "في الطريق";
+    save();
+  };
 
   window.unlockAdmin = function (e) {
     if (e) e.preventDefault();
@@ -561,7 +568,29 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     document.getElementById("driverOrders").innerHTML = db.orders.length ? db.orders.map(o => {
       const km = o.gps ? distKm(gps.lat, gps.lng, o.gps.lat, o.gps.lng) : "—";
       const map = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : "#";
-      return `<div class="order-item"><div class="row"><b>${o.id} • ${o.name}</b><span class="badge">${o.status}</span></div><small>كاش • ${o.total} د.ل • المسافة: ${km} كم</small><div class="row" style="margin-top:8px"><a class="chip" href="${map}" target="_blank" rel="noopener noreferrer">خرائط جوجل</a>${!o.driverId?`<button class="btn btn-blue" type="button" onclick="takeOrder('${o.id}')">استلام</button>`:""}${o.driverId===did&&o.status!=="تم التوصيل"?`<button class="btn btn-green" type="button" onclick="setStatus('${o.id}','تم التوصيل')">تم التوصيل</button>`:""}</div></div>`;
+      const isAssignedToMe = o.driverId === did;
+      const isDelivered = o.status === "تم التوصيل";
+      const canSeePhone = isAssignedToMe && !isDelivered;
+
+      const phoneInfo = canSeePhone
+        ? `<br><strong>هاتف الزبون:</strong> <a href="tel:${o.phone}">${o.phone}</a> • <strong>العنوان:</strong> ${o.addr}`
+        : isDelivered
+          ? `<br><small style="color:#64748b">تم إخفاء رقم الزبون بعد إتمام التوصيل</small>`
+          : `<br><small style="color:#64748b">رقم الزبون مخفي حتى قبول الطلب</small>`;
+
+      const mapLink = canSeePhone
+        ? `<a class="chip" href="${map}" target="_blank" rel="noopener noreferrer">خرائط جوجل</a>`
+        : "";
+
+      const takeBtn = !o.driverId
+        ? `<button class="btn btn-blue" type="button" onclick="takeOrder('${o.id}')">قبول الطلب</button>`
+        : "";
+
+      const deliverBtn = isAssignedToMe && !isDelivered
+        ? `<button class="btn btn-green" type="button" onclick="setStatus('${o.id}','تم التوصيل')">تم التوصيل</button>`
+        : "";
+
+      return `<div class="order-item"><div class="row"><b>${o.id} • ${o.name}</b><span class="badge">${o.status}</span></div><small>كاش • ${o.total} د.ل • المسافة: ${km} كم${phoneInfo}</small><div class="row" style="margin-top:8px">${mapLink}${takeBtn}${deliverBtn}</div></div>`;
     }).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
   }
 
@@ -580,7 +609,11 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
     document.getElementById("adminCustomers").innerHTML = db.customers.length ? db.customers.map(c => `<div class="order-item row"><b>${c.name}</b><small>${c.phone}</small></div>`).join("") : "<small style='color:#64748b'>لا يوجد زبائن معتمدون بعد</small>";
 
-    document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => `<div class="order-item row"><b>${o.id} • ${o.name} (${o.total} د.ل)</b><select style="max-width:160px" onchange="setStatus('${o.id}',this.value)">${STAGES.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div>`).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
+    document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => {
+      const drv = db.drivers.find(d => d.id === o.driverId);
+      const map = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : "#";
+      return `<div class="order-item row"><div><b>${o.id} • ${o.name} (${o.total} د.ل)</b><br><small>هاتف: ${o.phone} • العنوان: ${o.addr} • الكابتن: ${drv ? drv.name : "لم يُعيّن"} • <a href="${map}" target="_blank" rel="noopener noreferrer">الموقع</a></small></div><select style="max-width:160px" onchange="setStatus('${o.id}',this.value)">${STAGES.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div>`;
+    }).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
   }
 
   window.render = function () { updateCart(); renderCustomer(); renderRegister(); renderMerchant(); renderDriver(); renderAdmin(); };
