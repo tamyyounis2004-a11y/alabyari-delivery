@@ -875,4 +875,169 @@
     function renderAdminProducts() {
       const sel = document.getElementById('adm-item-store');
       if (!sel) return;
-      const cur = sel.
+      const cur = sel.value;
+      sel.innerHTML = state.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (cur && state.stores.some(s => s.id === cur)) sel.value = cur;
+      const store = state.stores.find(s => s.id === sel.value);
+      document.getElementById('adm-items-list').innerHTML = (store?.products || []).map(p => `
+        <div class="gallery-card">
+          ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" onclick="openLightbox('${p.imageUrl}', '${store.name} - ${p.name}')" />` : '<div class="meta">بدون صورة</div>'}
+          <strong style="display:block;margin-top:6px;">${p.name}</strong>
+          <div class="meta" style="margin:0;">${p.price} د.ل ${p.description ? '— ' + p.description : ''}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="btn btn-outline btn-sm" onclick="editAdminProduct('${store.id}','${p.id}')">تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="delProd('${store.id}','${p.id}')">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.editAdminProduct = (storeId, prodId) => {
+      const st = state.stores.find(s => s.id === storeId);
+      const p = st?.products?.find(x => String(x.id) === String(prodId));
+      if (!p) return;
+      switchAdminTab('items');
+      document.getElementById('adm-item-store').value = storeId;
+      document.getElementById('adm-item-edit-id').value = p.id;
+      document.getElementById('adm-item-name').value = p.name || '';
+      document.getElementById('adm-item-price').value = p.price ?? '';
+      document.getElementById('adm-item-desc').value = p.description || '';
+      const img = document.getElementById('adm-item-preview');
+      if (p.imageUrl) { img.src = p.imageUrl; img.classList.remove('hidden'); } else img.classList.add('hidden');
+      document.getElementById('adm-cancel-btn').classList.remove('hidden');
+    };
+
+    window.saveAdminProduct = async () => {
+      const storeId = document.getElementById('adm-item-store').value;
+      const name = document.getElementById('adm-item-name').value.trim();
+      const price = Number(document.getElementById('adm-item-price').value);
+      const description = document.getElementById('adm-item-desc').value.trim();
+      const editId = document.getElementById('adm-item-edit-id').value;
+      const st = state.stores.find(s => s.id === storeId);
+      if (!st || !name || isNaN(price)) return toast('أكملي البيانات');
+
+      const products = [...(st.products || [])];
+      const itemId = editId || String(Date.now());
+      const existing = products.find(p => String(p.id) === String(itemId));
+      let imageUrl = existing?.imageUrl || '';
+      let storagePath = existing?.storagePath || '';
+
+      if (draftFiles.admin) {
+        toast('جاري رفع الصورة إلى Firebase Storage...');
+        const uploaded = await uploadItemImageToStorage(storeId, itemId, draftFiles.admin);
+        if (existing?.storagePath) await deleteStorageImageSafe(existing.storagePath);
+        imageUrl = uploaded.imageUrl;
+        storagePath = uploaded.storagePath;
+      }
+
+      const payload = { id: itemId, name, price, description, imageUrl, storagePath };
+      const idx = products.findIndex(p => String(p.id) === String(itemId));
+      if (idx !== -1) products[idx] = payload; else products.push(payload);
+
+      await updateDoc(doc(db, 'stores', storeId), { products });
+      resetAdminForm();
+      toast('تم حفظ الصنف وصورته');
+    };
+
+    window.resetAdminForm = () => {
+      draftFiles.admin = null; draftPreviews.admin = '';
+      document.getElementById('adm-item-edit-id').value = '';
+      document.getElementById('adm-item-name').value = '';
+      document.getElementById('adm-item-price').value = '';
+      document.getElementById('adm-item-desc').value = '';
+      document.getElementById('adm-file-gallery').value = '';
+      document.getElementById('adm-file-camera').value = '';
+      document.getElementById('adm-item-preview').classList.add('hidden');
+      document.getElementById('adm-cancel-btn').classList.add('hidden');
+    };
+
+    window.delProd = async (storeId, prodId) => {
+      const st = state.stores.find(s => s.id === storeId);
+      const p = st?.products?.find(x => String(x.id) === String(prodId));
+      if (!st) return;
+      if (p?.storagePath) await deleteStorageImageSafe(p.storagePath);
+      await updateDoc(doc(db, 'stores', storeId), { products: (st.products || []).filter(x => String(x.id) !== String(prodId)) });
+      toast('تم حذف الصنف');
+    };
+
+    window.renderAdminGallery = () => {
+      const sel = document.getElementById('adm-gallery-store');
+      const grid = document.getElementById('adm-gallery-grid');
+      if (!sel || !grid) return;
+      const cur = sel.value;
+      sel.innerHTML = '<option value="all">كل المحلات</option>' + state.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (cur && (cur === 'all' || state.stores.some(s => s.id === cur))) sel.value = cur;
+
+      const q = (document.getElementById('adm-gallery-search')?.value || '').trim().toLowerCase();
+      const cards = [];
+      state.stores.forEach(s => {
+        if (sel.value !== 'all' && s.id !== sel.value) return;
+        (s.products || []).forEach(p => {
+          const hay = `${s.name} ${p.name} ${p.description || ''}`.toLowerCase();
+          if (q && !hay.includes(q)) return;
+          cards.push(`
+            <div class="gallery-card">
+              ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" onclick="openLightbox('${p.imageUrl}', '${s.name} - ${p.name}')" />` : '<div class="meta">بدون صورة</div>'}
+              <strong style="display:block;margin-top:6px;">${p.name}</strong>
+              <div class="meta" style="margin:0;">${s.name} — ${p.price} د.ل</div>
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <button class="btn btn-outline btn-sm" onclick="editAdminProduct('${s.id}','${p.id}')">تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="delProd('${s.id}','${p.id}')">حذف</button>
+              </div>
+            </div>
+          `);
+        });
+      });
+      grid.innerHTML = cards.join('') || '<div class="meta">لا توجد صور مطابقة.</div>';
+    };
+
+    window.saveConfig = async () => {
+      const commissionRate = Number(document.getElementById('cfg-commission').value) || 0;
+      const deliveryFee = Number(document.getElementById('cfg-fee').value) || 0;
+      const subPrice = Number(document.getElementById('cfg-sub-price').value) || 0;
+      const subDays = Number(document.getElementById('cfg-sub-days').value) || 30;
+      await setDoc(doc(db, 'settings', 'general'), { commissionRate, deliveryFee, subPrice, subDays }, { merge: true });
+      toast('تم حفظ الإعدادات');
+    };
+
+    window.exportBackupJson = () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'alabyari-backup.json'; a.click();
+    };
+
+    onSnapshot(doc(db, 'settings', 'general'), (snap) => { if (snap.exists()) { Object.assign(state, snap.data()); renderStores(); renderCart(); } });
+    onSnapshot(collection(db, 'stores'), (snap) => {
+      state.stores = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderStores();
+      renderMerchantStoreSelect();
+      renderMerchantItems();
+      if (adminAuthed) { renderAdminSubs(); renderAdminAccounts(); renderAdminProducts(); renderAdminGallery(); }
+    });
+    onSnapshot(collection(db, 'orders'), (snap) => {
+      const my = new Set(getMyOrders().map(x => x.orderNumber));
+      state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.orders.forEach(o => {
+        const key = o.orderNumber || o.id;
+        if (seenStages[key] && seenStages[key] !== o.status && my.has(o.orderNumber)) {
+          toast(`تحديث الطلب ${o.orderNumber}: ${o.status}`);
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('الأبياري', { body: `${o.orderNumber}: ${o.status}` });
+        }
+        seenStages[key] = o.status;
+        if (my.has(o.orderNumber)) saveMyOrder({ orderNumber: o.orderNumber, customer: o.customer, courierName: o.courierName, paymentStatus: o.paymentStatus, total: o.total, status: o.status, orderState: o.orderState });
+      });
+      renderOrders(); if (adminAuthed) renderAdminOrders();
+    });
+
+    onAuthStateChanged(auth, (u) => {
+      adminAuthed = !!(u && u.email === ADMIN_EMAIL);
+      if (adminAuthed) {
+        onSnapshot(collection(db, 'couriers'), (s) => { state.couriers = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAdminAccounts(); renderAdminOrders(); });
+        onSnapshot(collection(db, 'customers'), (s) => { state.customers = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAdminAccounts(); });
+      }
+      renderAdmin();
+    });
+
+    renderCategories(); renderStores(); renderCart(); renderOrders();
+  </script>
+</body>
+</html>
