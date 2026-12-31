@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأبياري — تطبيق التوصيل</title>
+  <style>
+    :root {
+      --blue: #0d6efd;
+      --blue-dark: #084298;
+      --blue-soft: #e7f1ff;
+      --bg: #f4f8ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbeafe;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--blue-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .container {
+      max-width: 980px;
+      margin: 18px auto 48px;
+      padding: 0 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(13, 110, 253, 0.06);
+      margin-bottom: 16px;
+    }
+    .hero {
+      text-align: center;
+      padding: 28px 18px;
+      background: linear-gradient(180deg, #ffffff, var(--blue-soft));
+    }
+    .hero h1 { margin: 0 0 10px; color: var(--blue-dark); font-size: 1.7rem; }
+    .hero p { margin: 6px auto; max-width: 600px; color: var(--text); }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-outline { background: #fff; color: var(--blue-dark); border: 1px solid var(--blue); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--blue-dark);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+    .price { color: var(--blue-dark); font-weight: 800; }
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stage {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      font-size: 0.9rem;
+    }
+    .stage.done {
+      border-color: var(--ok);
+      background: #f0fdf4;
+      color: #14532d;
+      font-weight: 700;
+    }
+    .notice {
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 6px; text-align: right; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-badge">الأبياري</div>
+      <span>منصة الأبياري للتوصيل</span>
+    </div>
+    <a class="btn btn-wa" href="https://wa.me/218946847127" target="_blank" rel="noopener">
+      تواصل معنا عبر واتساب
+    </a>
+  </header>
+
+  <main class="container">
+    <!-- شاشة الترحيب -->
+    <section id="welcomeScreen" class="card hero">
+      <h1>أهلاً بيك في الأبياري 💙</h1>
+      <p>كل اللي تحتاجه أقرب ليك!</p>
+      <p>اطلب من مكانك وخلي الباقي علينا، نوصلولك طلبك بكل سهولة وسرعة.</p>
+      <p><strong>الأبياري.. طلبك علينا وتوصيلك علينا</strong></p>
+      <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="enterApp()">ابدأ الآن</button>
+        <a class="btn btn-outline" href="https://wa.me/218946847127" target="_blank" rel="noopener">
+          الدعم: 0946847127
+        </a>
+      </div>
+      <div class="notice">
+        ملاحظة: استبدل شارة «الأبياري» في الأعلى بملف شعارك الأصلي (مثل <code>assets/logo.png</code>) دون تغيير ألوانه أو تفاصيله.
+      </div>
+    </section>
+
+    <!-- التطبيق بعد الدخول -->
+    <section id="appScreen" class="hidden">
+      <div class="tabs">
+        <button class="tab active" data-view="customer" onclick="switchView('customer')">لوحة الزبون</button>
+        <button class="tab" data-view="merchant" onclick="switchView('merchant')">لوحة المحل / المطعم</button>
+        <button class="tab" data-view="driver" onclick="switchView('driver')">لوحة كابتن التوصيل</button>
+        <button class="tab" data-view="admin" onclick="switchView('admin')">لوحة الإدارة</button>
+      </div>
+
+      <!-- 1. الزبون -->
+      <div id="view-customer" class="card">
+        <h2>الأنشطة والأصناف القريبة</h2>
+        <div class="grid" id="catalogGrid"></div>
+
+        <div class="notice">
+          <strong>طريقة الدفع:</strong> نقداً عند الاستلام فقط.
+        </div>
+
+        <h3 style="margin-top: 18px;">متابعة الطلب الحالي</h3>
+        <div id="orderSummary">لا يوجد طلب مؤكد بعد.</div>
+        <div class="stages" id="stagesBox"></div>
+      </div>
+
+      <!-- 2. المحل -->
+      <div id="view-merchant" class="card hidden">
+        <h2>لوحة المحل / المطعم</h2>
+        <div class="grid">
+          <div>
+            <label>اسم الصنف</label>
+            <input id="newItemName" placeholder="مثال: وجبة شاورما" />
+          </div>
+          <div>
+            <label>السعر (د.ل)</label>
+            <input id="newItemPrice" type="number" placeholder="25" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addMerchantItem()">إضافة صنف</button>
+        <div class="notice">عند ربط المشروع بقاعدة بيانات حقيقية، أضف رفع الصور من استديو الهاتف وإشعارات الصوت للطلبات الجديدة.</div>
+      </div>
+
+      <!-- 3. الكابتن -->
+      <div id="view-driver" class="card hidden">
+        <h2>لوحة كابتن التوصيل</h2>
+        <p id="driverOrderInfo">بانتظار جاهزية طلب للتوصيل.</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" onclick="acceptOrderByDriver()">قبول الطلب (منع التكرار)</button>
+          <button class="btn btn-primary" onclick="advanceStage()">تحديث إلى المرحلة التالية</button>
+        </div>
+      </div>
+
+      <!-- 4. الإدارة -->
+      <div id="view-admin" class="card hidden">
+        <h2>لوحة الإدارة الخاصة</h2>
+        <div id="adminAuthBox">
+          <label>كلمة مرور الإدارة (للتجربة المحلية فقط — غيّرها في الإنتاج)</label>
+          <input id="adminPass" type="password" placeholder="أدخل كلمة المرور" />
+          <button class="btn btn-primary" onclick="unlockAdmin()">دخول</button>
+        </div>
+        <div id="adminPanel" class="hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>الطلب</th>
+                <th>النشاط</th>
+                <th>الدفع</th>
+                <th>المرحلة الحالية</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>تواصل معنا</h3>
+        <p>لأي استفسار أو مساعدة للزبائن أو الكباتن أو المحلات: <strong>0946847127</strong></p>
+        <a class="btn btn-wa" href="https://wa.me/218946847127" target="_blank" rel="noopener">
+          تواصل معنا عبر واتساب
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STAGES = [
+      "1. تم استلام الطلب",
+      "2. الطلب قيد التجهيز",
+      "3. الطلب جاهز للاستلام",
+      "4. تم استلام الطلب من كابتن التوصيل",
+      "5. الكابتن في الطريق إلى الزبون",
+      "6. الكابتن وصل إلى منزل الزبون",
+      "7. تم تسليم الطلب للزبون"
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: 1, shop: "مطعم الواحة", type: "مطعم", name: "وجبة مشاوي", price: 45 },
+      { id: 2, shop: "صيدلية الشفاء", type: "صيدلية", name: "مستلزمات إسعاف", price: 18 },
+      { id: 3, shop: "كافيه النسيم", type: "كافيه", name: "قهوة مختصة", price: 12 }
+    ];
+
+    const state = JSON.parse(localStorage.getItem("abyar_demo_v1") || "null") || {
+      items: DEFAULT_ITEMS,
+      order: null,
+      driverAccepted: false
+    };
+
+    function save() {
+      localStorage.setItem("abyar_demo_v1", JSON.stringify(state));
+    }
+
+    function enterApp() {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      render();
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+      ["customer", "merchant", "driver", "admin"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+      render();
+    }
+
+    function placeOrder(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      state.order = {
+        id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+        itemName: item.name,
+        shop: item.shop,
+        price: item.price,
+        stageIndex: 0
+      };
+      state.driverAccepted = false;
+      save();
+      render();
+      alert("تم تأكيد الطلب (" + state.order.id + ") — الدفع نقداً عند الاستلام.");
+    }
+
+    function addMerchantItem() {
+      const name = document.getElementById("newItemName").value.trim();
+      const price = Number(document.getElementById("newItemPrice").value);
+      if (!name || !price) return;
+      state.items.push({ id: Date.now(), shop: "محلي", type: "متجر", name, price });
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemPrice").value = "";
+      save();
+      render();
+    }
+
+    function acceptOrderByDriver() {
+      if (!state.order) return alert("لا يوجد طلب متاح.");
+      if (state.driverAccepted) return alert("تم استلام هذا الطلب من كابتن آخر بالفعل.");
+      state.driverAccepted = true;
+      save();
+      render();
+    }
+
+    function advanceStage() {
+      if (!state.order) return;
+      if (state.order.stageIndex < STAGES.length - 1) {
+        state.order.stageIndex += 1;
+        save();
+        render();
+      }
+    }
+
+    function unlockAdmin() {
+      const pass = document.getElementById("adminPass").value;
+      if (pass.length < 4) return alert("أدخل كلمة مرور قوية.");
+      document.getElementById("adminAuthBox").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("catalogGrid");
+      grid.innerHTML = state.items.map(i => `
+        <div class="item">
+          <div><strong>${i.name}</strong></div>
+          <div style="color: var(--muted); font-size: 0.88rem;">${i.shop} • ${i.type}</div>
+          <div class="price" style="margin: 8px 0;">${i.price} د.ل</div>
+          <button class="btn btn-primary" onclick="placeOrder(${i.id})">إضافة وتأكيد الطلب</button>
+        </div>
+      `).join("");
+
+      const summary = document.getElementById("orderSummary");
+      const stagesBox = document.getElementById("stagesBox");
+      const driverInfo = document.getElementById("driverOrderInfo");
+      const adminBody = document.getElementById("adminOrdersBody");
+
+      if (!state.order) {
+        summary.textContent = "لا يوجد طلب مؤكد بعد.";
+        stagesBox.innerHTML = "";
+        driverInfo.textContent = "بانتظار جاهزية طلب للتوصيل.";
+        adminBody.innerHTML = "<tr><td colspan='4'>لا توجد طلبات مسجلة.</td></tr>";
+        return;
+      }
+
+      const o = state.order;
+      summary.innerHTML = `رقم الطلب: <strong>${o.id}</strong> — ${o.itemName} من ${o.shop} (${o.price} د.ل) — <strong>${STAGES[o.stageIndex]}</strong>`;
+      stagesBox.innerHTML = STAGES.map((label, idx) => `
+        <div class="stage ${idx <= o.stageIndex ? "done" : ""}">${label}</div>
+      `).join("");
+
+      driverInfo.innerHTML = `الطلب <strong>${o.id}</strong> (${o.shop}) — الحالة: <strong>${STAGES[o.stageIndex]}</strong> ${state.driverAccepted ? "— (مقبول من كابتن)" : ""}`;
+
+      adminBody.innerHTML = `
+        <tr>
+          <td>${o.id}</td>
+          <td>${o.shop}</td>
+          <td>نقداً عند الاستلام</td>
+          <td>${STAGES[o.stageIndex]}</td>
+        </tr>
+      `;
+    }
+  </script>
+</body>
+</html>
