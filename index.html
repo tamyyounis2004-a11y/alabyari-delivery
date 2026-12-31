@@ -183,7 +183,7 @@
   <section id="view-admin" class="hidden">
     <div class="box" id="adminLock" style="max-width:440px;margin:20px auto;text-align:center">
       <h3>لوحة الإدارة</h3>
-      <p style="font-size:13px;color:#64748b">الدخول مقيّد بالبريد الإداري وكلمة السر المخفية</p>
+      <p style="font-size:13px;color:#64748b">الدخول مقيّد بالبريد الإداري وكلمة السر</p>
       <form onsubmit="unlockAdmin(event)" style="display:grid;gap:10px">
         <input id="adminEmailInput" type="email" required placeholder="البريد الإلكتروني للإدارة" autocomplete="email" />
         <input id="pinInput" type="password" required placeholder="كلمة السر" autocomplete="current-password" style="text-align:center" />
@@ -256,7 +256,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   const KEY = "alabyari_v6";
   const FEE = 5;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
-  const ADMIN_PASS_HASH = "e69b7576e5baee12726a8f147c185100f88e3a8ec4c2cd092837497e82bc7556";
+  const ADMIN_PASS_PLAIN = "091106051413112004";
   const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل"];
   const ROLE_LABEL = { customer: "زبون", merchant: "صاحب متجر", driver: "كابتن توصيل" };
   const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#dbeafe"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#1d4ed8" font-size="24" font-family="Arial">الأبياري</text></svg>');
@@ -349,11 +349,6 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     } catch {
       setSyncBadge("الدفع كاش • تحقق من قواعد Firestore");
     }
-  }
-
-  async function sha256Hex(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
   window.go = function (v) {
@@ -494,12 +489,11 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.setStatus = function (id, st) { const o = db.orders.find(x => x.id === id); if (o) { o.status = st; save(); } };
   window.takeOrder = function (id) { const o = db.orders.find(x => x.id === id); if (o) { o.driverId = document.getElementById("driverSelect").value; o.status = "في الطريق"; save(); } };
 
-  window.unlockAdmin = async function (e) {
+  window.unlockAdmin = function (e) {
     if (e) e.preventDefault();
     const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-    const pass = document.getElementById("pinInput").value;
-    const hash = await sha256Hex(pass);
-    if (email === ADMIN_EMAIL && hash === ADMIN_PASS_HASH) {
+    const pass = document.getElementById("pinInput").value.trim();
+    if (email === ADMIN_EMAIL && pass === ADMIN_PASS_PLAIN) {
       adminOk = true;
       document.getElementById("pinInput").value = "";
       document.getElementById("adminLock").classList.add("hidden");
