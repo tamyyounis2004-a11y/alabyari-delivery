@@ -11,7 +11,7 @@
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo { width: 42px; height: 42px; border-radius: 12px; background: #fff; color: #1d4ed8; font-weight: 900; font-size: 22px; display: grid; place-items: center; }
     .brand h1 { margin: 0; font-size: 17px; }
-    .brand small { opacity: .9; font-size: 11px; }
+    .brand small { opacity: .92; font-size: 11px; }
     .top-actions { display: flex; gap: 8px; align-items: center; }
     .wa-btn { width: 40px; height: 40px; border-radius: 12px; background: #16a34a; color: #fff; display: grid; place-items: center; text-decoration: none; }
     .cart-btn { border: 0; background: #fff; color: #1d4ed8; font-weight: 800; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
@@ -68,7 +68,7 @@
     <div class="logo">أ</div>
     <div>
       <h1>نظام الأبياري للتوصيل</h1>
-      <small>الدفع كاش فقط • تسجيل بموافقة الإدارة</small>
+      <small id="syncBadge">الدفع كاش • جاري الاتصال بالسحابة...</small>
     </div>
   </div>
   <div class="top-actions">
@@ -248,15 +248,32 @@
   <button class="nav-btn" data-v="admin" type="button" onclick="go('admin')">الإدارة</button>
 </nav>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
 (function () {
-  const KEY = "alabyari_v5";
+  const KEY = "alabyari_v6";
   const FEE = 5;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
   const ADMIN_PASS_HASH = "e36270e5e46652c017c83e8878f406b34fe6dfad2941b40a6725a064785df91c";
   const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل"];
   const ROLE_LABEL = { customer: "زبون", merchant: "صاحب متجر", driver: "كابتن توصيل" };
   const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#dbeafe"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#1d4ed8" font-size="24" font-family="Arial">الأبياري</text></svg>');
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDzufKy-pfs2UKBb7xjtmndLGDj8Ecj6Zc",
+    authDomain: "alabyari-delivery-new.firebaseapp.com",
+    projectId: "alabyari-delivery-new",
+    storageBucket: "alabyari-delivery-new.firebasestorage.app",
+    messagingSenderId: "869344891396",
+    appId: "1:869344891396:web:590a97c41b411567e69b51",
+    measurementId: "G-X1K59EV85D"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const firestore = getFirestore(app);
+  const stateDocRef = doc(firestore, "alabyari_state", "main");
 
   const SEED = {
     stores: [{ id: "s1", name: "مطعم الأبياري", phone: "0940000000" }],
@@ -270,25 +287,73 @@
     orders: []
   };
 
-  let db = load();
+  let db = loadLocal();
   let cart = [];
   let filterStore = "all";
   let gps = { lat: 32.1148, lng: 20.0686 };
   let fileImg = "";
   let adminOk = false;
 
+  function normalizeDb(raw) {
+    const base = JSON.parse(JSON.stringify(SEED));
+    if (!raw || typeof raw !== "object") return base;
+    return {
+      stores: Array.isArray(raw.stores) ? raw.stores : base.stores,
+      drivers: Array.isArray(raw.drivers) ? raw.drivers : base.drivers,
+      customers: Array.isArray(raw.customers) ? raw.customers : [],
+      registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
+      products: Array.isArray(raw.products) ? raw.products : base.products,
+      orders: Array.isArray(raw.orders) ? raw.orders : []
+    };
+  }
+
+  function loadLocal() {
+    try { return normalizeDb(JSON.parse(localStorage.getItem(KEY) || "null")); }
+    catch { return JSON.parse(JSON.stringify(SEED)); }
+  }
+
+  function setSyncBadge(text) {
+    const el = document.getElementById("syncBadge");
+    if (el) el.textContent = text;
+  }
+
+  async function save() {
+    db = normalizeDb(db);
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+    render();
+    try {
+      await setDoc(stateDocRef, db, { merge: false });
+      setSyncBadge("الدفع كاش • متصل بالسحابة");
+    } catch {
+      setSyncBadge("الدفع كاش • وضع محلي مؤقت");
+    }
+  }
+
+  async function initCloudSync() {
+    try {
+      const snap = await getDoc(stateDocRef);
+      if (snap.exists()) {
+        db = normalizeDb(snap.data());
+        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+        render();
+      } else {
+        await setDoc(stateDocRef, db, { merge: false });
+      }
+      setSyncBadge("الدفع كاش • متصل بالسحابة");
+      onSnapshot(stateDocRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        db = normalizeDb(docSnap.data());
+        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+        render();
+      });
+    } catch {
+      setSyncBadge("الدفع كاش • تحقق من قواعد Firestore");
+    }
+  }
+
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  function load() {
-    try { return Object.assign({}, JSON.parse(JSON.stringify(SEED)), JSON.parse(localStorage.getItem(KEY) || "{}")); }
-    catch { return JSON.parse(JSON.stringify(SEED)); }
-  }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
-    render();
   }
 
   window.go = function (v) {
@@ -296,6 +361,11 @@
       document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
     });
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+    render();
+  };
+
+  window.setFilterStore = function (id) {
+    filterStore = id;
     render();
   };
 
@@ -405,13 +475,14 @@
     const storeId = document.getElementById("merchantStore").value;
     if (!storeId) return;
     const url = document.getElementById("pImgUrl").value.trim();
+    const imgSrc = (fileImg && fileImg.length < 350000) ? fileImg : (url || FALLBACK_IMG);
     db.products.push({
       id: "p" + Date.now(),
       storeId,
       name: document.getElementById("pName").value.trim(),
       price: Number(document.getElementById("pPrice").value),
       cat: document.getElementById("pCat").value.trim() || "عام",
-      img: fileImg || url || FALLBACK_IMG
+      img: imgSrc
     });
     fileImg = "";
     document.getElementById("pPreview").classList.add("hidden");
@@ -449,8 +520,8 @@
 
   function renderCustomer() {
     document.getElementById("storeChips").innerHTML =
-      `<button class="chip ${filterStore==='all'?'active':''}" type="button" onclick="filterStore='all';render()">الكل</button>` +
-      db.stores.map(s => `<button class="chip ${filterStore===s.id?'active':''}" type="button" onclick="filterStore='${s.id}';render()">${s.name}</button>`).join("");
+      `<button class="chip ${filterStore==='all'?'active':''}" type="button" onclick="setFilterStore('all')">الكل</button>` +
+      db.stores.map(s => `<button class="chip ${filterStore===s.id?'active':''}" type="button" onclick="setFilterStore('${s.id}')">${s.name}</button>`).join("");
 
     const list = db.products.filter(p => filterStore === "all" || p.storeId === filterStore);
     document.getElementById("productCards").innerHTML = list.map(p => {
@@ -520,6 +591,7 @@
 
   window.render = function () { updateCart(); renderCustomer(); renderRegister(); renderMerchant(); renderDriver(); renderAdmin(); };
   render();
+  initCloudSync();
 })();
 </script>
 </body>
