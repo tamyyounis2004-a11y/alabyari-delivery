@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام الأبياري للتوصيل — حساب دائم للزبائن</title>
+  <title>نظام الأبياري للتوصيل — النسخة الكاملة</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { margin: 0; background: #f3f7fc; color: #0f172a; padding-bottom: 88px; }
@@ -49,6 +49,7 @@
     .bar > div { height: 100%; background: #1d4ed8; transition: width .25s; }
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .stat { background: #1d4ed8; color: #fff; border-radius: 16px; padding: 14px; }
+    .stat.green { background: #16a34a; color: #fff; }
     .stat.light { background: #fff; color: #0f172a; border: 1px solid #dbeafe; }
     .stat b { display: block; font-size: 22px; margin-top: 4px; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid #dbeafe; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; gap: 3px; }
@@ -104,9 +105,8 @@
     </div>
   </section>
 
-  <!-- 2. الحساب والتسجيل (حساب دائم للزبون + تسجيل المحلات والكباتن) -->
+  <!-- 2. الحساب والتسجيل -->
   <section id="view-register" class="hidden">
-    <!-- حالة الزبون المسجل -->
     <div class="box hidden" id="customerProfileBox">
       <div class="row">
         <div>
@@ -120,7 +120,6 @@
       </div>
     </div>
 
-    <!-- تسجيل دخول / إنشاء حساب زبون -->
     <div id="customerAuthForms">
       <form class="box" onsubmit="loginCustomer(event)">
         <h3>تسجيل دخول الزبون (حسابك الدائم)</h3>
@@ -133,7 +132,7 @@
 
       <form class="box" onsubmit="submitReg(event)">
         <h3>إنشاء حساب جديد (زبون / محل / كابتن)</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. حساب الزبون يبقى محفوظاً دائماً بكلمة سر خاصة بك.</p>
+        <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. لا يوجد اشتراك شهري.</p>
         <div class="form-grid">
           <select id="regRole" required onchange="toggleRegFields()">
             <option value="customer">زبون (حساب دائم بكلمة سر)</option>
@@ -152,7 +151,7 @@
           </select>
           <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
           <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
-          <input id="regPass" type="password" required placeholder="كلمة سر خاصة بحسابك" />
+          <input id="regPass" type="password" placeholder="كلمة سر خاصة بحسابك (للزبون)" />
           <input id="regExtra" type="text" class="hidden" placeholder="اسم المحل أو النشاط التجاري" />
         </div>
         <button class="btn btn-green" style="margin-top:12px;width:100%" type="submit">إنشاء الحساب الآن</button>
@@ -211,6 +210,14 @@
         </div>
       </div>
       <small style="color:#64748b">بدون اشتراك شهري • رقم واسم وموقع الزبون يظهرون لك فقط بعد قبول الطلب، ويختفون تلقائياً بعد «تم التوصيل».</small>
+
+      <form class="box" onsubmit="updateDriverPhone(event)" style="margin-top:12px">
+        <h3>تعديل رقم هاتفي</h3>
+        <div class="form-grid">
+          <input id="driverNewPhone" type="tel" required placeholder="الرقم الصحيح (مثال: 094xxxxxxx)" />
+          <button class="btn btn-blue" type="submit">حفظ الرقم الجديد</button>
+        </div>
+      </form>
     </div>
     <div class="stats">
       <div class="stat"><span>المسلّمة</span><b id="dCount">0</b></div>
@@ -235,7 +242,10 @@
     </div>
     <div id="adminBody" class="hidden">
       <div class="stats">
+        <div class="stat green"><span>أرباح المبيعات (الكل)</span><b id="aSalesProfit">0 د.ل</b></div>
         <div class="stat"><span>رسوم التوصيل الحالية</span><b id="aFee">5 د.ل</b></div>
+        <div class="stat light"><span>مبيعات المنتجات</span><b id="aItemsTotal">0 د.ل</b></div>
+        <div class="stat light"><span>إجمالي رسوم التوصيل</span><b id="aDeliveryTotal">0 د.ل</b></div>
         <div class="stat light"><span>الزبائن المسجلون</span><b id="aCustomers">0</b></div>
         <div class="stat light"><span>الطلبات</span><b id="aOrders">0</b></div>
         <div class="stat light"><span>الأنشطة المعتمدة</span><b id="aMembers">0</b></div>
@@ -304,7 +314,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 (function () {
-  const KEY = "alabyari_cloud_v5";
+  const KEY = "alabyari_cloud_v7";
   const USER_SESSION_KEY = "alabyari_user_session";
   const DEFAULT_FEE = 5;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
@@ -339,7 +349,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       { id: "s6", name: "معرض الملابس العصرية", cat: "ملابس" },
       { id: "s7", name: "بيت الأبياري للمواد المنزلية", cat: "مواد منزلية" }
     ],
-    drivers: [{ id: "d1", name: "كابتن سالم" }],
+    drivers: [{ id: "d1", name: "كابتن سالم", phone: "" }],
     customers: [],
     registrations: [],
     products: [
@@ -424,6 +434,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const role = document.getElementById("regRole").value;
     document.getElementById("regCat").classList.toggle("hidden", role !== "merchant");
     document.getElementById("regExtra").classList.toggle("hidden", role !== "merchant");
+    document.getElementById("regPass").required = role === "customer";
   };
 
   function normalizeDb(raw) {
@@ -522,6 +533,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const extra = document.getElementById("regExtra").value.trim();
 
     if (role === "customer") {
+      if (!password) { alert("أدخل كلمة سر لحساب الزبون"); return; }
       if (db.customers.some(c => c.phone === phone)) {
         alert("هذا الرقم مسجل مسبقاً، استخدم تسجيل الدخول.");
         return;
@@ -563,6 +575,23 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     notify("تم التحديث", `رسوم التوصيل الجديدة: ${val} د.ل`);
   };
 
+  window.updateDriverPhone = function (e) {
+    e.preventDefault();
+    const did = document.getElementById("driverSelect").value;
+    const newPhone = document.getElementById("driverNewPhone").value.trim();
+    const drv = db.drivers.find(d => d.id === did);
+    if (!drv || !newPhone) return;
+
+    drv.phone = newPhone;
+    if (drv.regId) {
+      const reg = db.registrations.find(r => r.id === drv.regId);
+      if (reg) reg.phone = newPhone;
+    }
+    e.target.reset();
+    save();
+    notify("تم التحديث", "تم حفظ رقم هاتف الكابتن الجديد.");
+  };
+
   window.go = function (v) {
     ["customer", "register", "merchant", "driver", "admin"].forEach(id => {
       document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
@@ -586,7 +615,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
         }
       } else if (r.role === "driver") {
         if (!db.drivers.some(d => d.regId === r.id)) {
-          db.drivers.push({ id: "d" + Date.now(), name: r.name, regId: r.id });
+          db.drivers.push({ id: "d" + Date.now(), name: r.name, phone: r.phone || "", regId: r.id });
         }
       }
     }
@@ -661,6 +690,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       payment: "كاش",
       deliveryFee: fee,
       items: cart.map(x => ({ name: x.name, qty: x.qty })),
+      subtotal: sub,
       total: sub + fee,
       status: "جديد",
       driverId: null
@@ -798,7 +828,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const sel = document.getElementById("driverSelect");
     if (!db.drivers.length) { sel.innerHTML = ""; document.getElementById("driverOrders").innerHTML = "<small>لا يوجد كباتن معتمدون</small>"; return; }
     const cur = db.drivers.some(d => d.id === sel.value) ? sel.value : db.drivers[0].id;
-    sel.innerHTML = db.drivers.map(d => `<option value="${d.id}" ${d.id===cur?'selected':''}>${d.name}</option>`).join("");
+    sel.innerHTML = db.drivers.map(d => `<option value="${d.id}" ${d.id===cur?'selected':''}>${d.name}${d.phone ? " (" + d.phone + ")" : ""}</option>`).join("");
     const did = sel.value;
     const done = db.orders.filter(o => o.driverId === did && o.status === "تم التوصيل");
     const earn = done.reduce((sum, o) => sum + (Number.isFinite(Number(o.deliveryFee)) ? Number(o.deliveryFee) : getFee()), 0);
@@ -830,7 +860,14 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   function renderAdmin() {
     if (!adminOk) return;
     const fee = getFee();
+    const deliveryTotal = db.orders.reduce((sum, o) => sum + (Number.isFinite(Number(o.deliveryFee)) ? Number(o.deliveryFee) : 0), 0);
+    const salesProfit = db.orders.reduce((sum, o) => sum + (Number.isFinite(Number(o.total)) ? Number(o.total) : 0), 0);
+    const itemsTotal = Math.max(0, salesProfit - deliveryTotal);
+
+    document.getElementById("aSalesProfit").textContent = salesProfit + " د.ل";
     document.getElementById("aFee").textContent = fee + " د.ل";
+    document.getElementById("aItemsTotal").textContent = itemsTotal + " د.ل";
+    document.getElementById("aDeliveryTotal").textContent = deliveryTotal + " د.ل";
     document.getElementById("deliveryFeeInput").value = fee;
     document.getElementById("aCustomers").textContent = db.customers.length;
     document.getElementById("aOrders").textContent = db.orders.length;
