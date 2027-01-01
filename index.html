@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام الأبياري للتوصيل — تحكم كامل في رسوم التوصيل</title>
+  <title>نظام الأبياري للتوصيل — حساب دائم للزبائن</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { margin: 0; background: #f3f7fc; color: #0f172a; padding-bottom: 88px; }
@@ -86,10 +86,10 @@
   <section id="view-customer">
     <div class="hero">
       <h2>اطلب من كل مجالات الأبياري للباب</h2>
-      <p>مطاعم • كافيهات • صيدليات • مواد تجميل • مواد تنظيف • ملابس • مواد منزلية • وأي مجال تجاري</p>
+      <p id="welcomeText">مطاعم • كافيهات • صيدليات • مواد تجميل • مواد تنظيف • ملابس • مواد منزلية</p>
       <div class="row">
         <button class="btn btn-white" type="button" onclick="getGPS()">تحديد موقعي بالـ GPS</button>
-        <button class="btn btn-outline" type="button" onclick="go('register')">تسجيل حساب</button>
+        <button class="btn btn-outline" type="button" onclick="go('register')" id="heroAuthBtn">حسابي / تسجيل الدخول</button>
       </div>
       <div class="msg" id="gpsText">الموقع: الأبياري (افتراضي)</div>
     </div>
@@ -104,36 +104,63 @@
     </div>
   </section>
 
-  <!-- 2. تسجيل حساب (بدون اشتراك شهري) -->
+  <!-- 2. الحساب والتسجيل (حساب دائم للزبون + تسجيل المحلات والكباتن) -->
   <section id="view-register" class="hidden">
-    <form class="box" onsubmit="submitReg(event)">
-      <h3>تسجيل حساب جديد (بدون اشتراك شهري)</h3>
-      <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. لا يوجد أي اشتراك شهري على المحلات أو الكباتن.</p>
-      <div class="form-grid">
-        <select id="regRole" required onchange="toggleRegCategory()">
-          <option value="merchant">نشاط / محل تجاري</option>
-          <option value="driver">كابتن توصيل</option>
-          <option value="customer">زبون</option>
-        </select>
-        <select id="regCat">
-          <option value="مطاعم">مطاعم</option>
-          <option value="كافيهات">كافيهات</option>
-          <option value="صيدليات">صيدليات</option>
-          <option value="مواد تجميل">مواد تجميل</option>
-          <option value="مواد تنظيف">مواد تنظيف</option>
-          <option value="ملابس">ملابس</option>
-          <option value="مواد منزلية">مواد منزلية</option>
-          <option value="أخرى">مجال تجاري آخر</option>
-        </select>
-        <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
-        <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
-        <input id="regExtra" type="text" placeholder="اسم المحل أو النشاط التجاري" />
+    <!-- حالة الزبون المسجل -->
+    <div class="box hidden" id="customerProfileBox">
+      <div class="row">
+        <div>
+          <h3>حسابي الدائم</h3>
+          <p style="margin:4px 0 0;font-size:13px;color:#334155">
+            مرحباً <strong id="profName"></strong> • رقم الهاتف: <strong id="profPhone"></strong>
+          </p>
+          <small style="color:#64748b">حسابك محفوظ دائماً على جهازك وفي قاعدة البيانات.</small>
+        </div>
+        <button class="btn btn-red" type="button" onclick="logoutCustomer()">تسجيل خروج</button>
       </div>
-      <button class="btn btn-blue" style="margin-top:12px;width:100%" type="submit">إرسال طلب التسجيل</button>
-    </form>
+    </div>
+
+    <!-- تسجيل دخول / إنشاء حساب زبون -->
+    <div id="customerAuthForms">
+      <form class="box" onsubmit="loginCustomer(event)">
+        <h3>تسجيل دخول الزبون (حسابك الدائم)</h3>
+        <div class="form-grid">
+          <input id="loginPhone" type="tel" required placeholder="رقم الهاتف" />
+          <input id="loginPass" type="password" required placeholder="كلمة السر الخاصة بك" />
+        </div>
+        <button class="btn btn-blue" style="margin-top:10px;width:100%" type="submit">دخول</button>
+      </form>
+
+      <form class="box" onsubmit="submitReg(event)">
+        <h3>إنشاء حساب جديد (زبون / محل / كابتن)</h3>
+        <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. حساب الزبون يبقى محفوظاً دائماً بكلمة سر خاصة بك.</p>
+        <div class="form-grid">
+          <select id="regRole" required onchange="toggleRegFields()">
+            <option value="customer">زبون (حساب دائم بكلمة سر)</option>
+            <option value="merchant">نشاط / محل تجاري</option>
+            <option value="driver">كابتن توصيل</option>
+          </select>
+          <select id="regCat" class="hidden">
+            <option value="مطاعم">مطاعم</option>
+            <option value="كافيهات">كافيهات</option>
+            <option value="صيدليات">صيدليات</option>
+            <option value="مواد تجميل">مواد تجميل</option>
+            <option value="مواد تنظيف">مواد تنظيف</option>
+            <option value="ملابس">ملابس</option>
+            <option value="مواد منزلية">مواد منزلية</option>
+            <option value="أخرى">مجال تجاري آخر</option>
+          </select>
+          <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
+          <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
+          <input id="regPass" type="password" required placeholder="كلمة سر خاصة بحسابك" />
+          <input id="regExtra" type="text" class="hidden" placeholder="اسم المحل أو النشاط التجاري" />
+        </div>
+        <button class="btn btn-green" style="margin-top:12px;width:100%" type="submit">إنشاء الحساب الآن</button>
+      </form>
+    </div>
 
     <div class="box">
-      <h3>حالة طلبات التسجيل (خصوصية كاملة)</h3>
+      <h3>حالة طلبات تسجيل المحلات والكباتن</h3>
       <div id="regStatusList"></div>
     </div>
   </section>
@@ -154,7 +181,7 @@
       <div class="form-grid">
         <input id="pName" type="text" required placeholder="اسم المنتج أو الخدمة" />
         <input id="pPrice" type="number" step="0.5" min="1" required placeholder="السعر (د.ل)" />
-        <input id="pCat" type="text" placeholder="المجال / التصنيف (مثال: ملابس، مواد منزلية...)" />
+        <input id="pCat" type="text" placeholder="المجال / التصنيف" />
         <input id="pImgUrl" type="url" placeholder="رابط صورة (اختياري)" />
       </div>
       <div class="row" style="margin-top:10px">
@@ -209,7 +236,7 @@
     <div id="adminBody" class="hidden">
       <div class="stats">
         <div class="stat"><span>رسوم التوصيل الحالية</span><b id="aFee">5 د.ل</b></div>
-        <div class="stat light"><span>طلبات تسجيل معلقة</span><b id="aPending">0</b></div>
+        <div class="stat light"><span>الزبائن المسجلون</span><b id="aCustomers">0</b></div>
         <div class="stat light"><span>الطلبات</span><b id="aOrders">0</b></div>
         <div class="stat light"><span>الأنشطة المعتمدة</span><b id="aMembers">0</b></div>
       </div>
@@ -225,6 +252,11 @@
       <div class="box">
         <h3>طلبات التسجيل (موافقة أو رفض)</h3>
         <div id="adminRegList"></div>
+      </div>
+
+      <div class="box">
+        <h3>الزبائن أصحاب الحسابات الدائمة</h3>
+        <div id="adminCustomers"></div>
       </div>
 
       <div class="box">
@@ -261,7 +293,7 @@
 
 <nav class="bottom-nav">
   <button class="nav-btn active" data-v="customer" type="button" onclick="go('customer')">الزبون</button>
-  <button class="nav-btn" data-v="register" type="button" onclick="go('register')">التسجيل</button>
+  <button class="nav-btn" data-v="register" type="button" onclick="go('register')">حسابي</button>
   <button class="nav-btn" data-v="merchant" type="button" onclick="go('merchant')">المحلات</button>
   <button class="nav-btn" data-v="driver" type="button" onclick="go('driver')">الكابتن</button>
   <button class="nav-btn" data-v="admin" type="button" onclick="go('admin')">الإدارة</button>
@@ -272,7 +304,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 (function () {
-  const KEY = "alabyari_cloud_v4";
+  const KEY = "alabyari_cloud_v5";
+  const USER_SESSION_KEY = "alabyari_user_session";
   const DEFAULT_FEE = 5;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
   const ADMIN_PASS_PLAIN = "091106051413112004";
@@ -307,7 +340,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       { id: "s7", name: "بيت الأبياري للمواد المنزلية", cat: "مواد منزلية" }
     ],
     drivers: [{ id: "d1", name: "كابتن سالم" }],
-    members: [],
+    customers: [],
     registrations: [],
     products: [
       { id: "p1", storeId: "s1", name: "وجبة شاورما", price: 18, cat: "مطاعم", img: FALLBACK_IMG },
@@ -322,6 +355,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   };
 
   let db = loadLocal();
+  let currentUser = loadUserSession();
   let cart = [];
   let filterCat = "الكل";
   let filterStore = "all";
@@ -329,6 +363,18 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   let fileImg = "";
   let adminOk = false;
   let lastOrderCount = db.orders.length;
+
+  function loadUserSession() {
+    try { return JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "null"); }
+    catch { return null; }
+  }
+  function saveUserSession(user) {
+    currentUser = user;
+    try {
+      if (user) localStorage.setItem(USER_SESSION_KEY, JSON.stringify(user));
+      else localStorage.removeItem(USER_SESSION_KEY);
+    } catch {}
+  }
 
   function getFee() {
     const n = Number(db.deliveryFee);
@@ -374,9 +420,10 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     notify("الإشعارات", perm === "granted" ? "تم تفعيل إشعارات المتصفح والتطبيق." : "التنبيهات الداخلية والصوتية مفعّلة.");
   };
 
-  window.toggleRegCategory = function () {
+  window.toggleRegFields = function () {
     const role = document.getElementById("regRole").value;
     document.getElementById("regCat").classList.toggle("hidden", role !== "merchant");
+    document.getElementById("regExtra").classList.toggle("hidden", role !== "merchant");
   };
 
   function normalizeDb(raw) {
@@ -387,7 +434,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       deliveryFee: Number.isFinite(fee) && fee >= 0 ? fee : base.deliveryFee,
       stores: Array.isArray(raw.stores) && raw.stores.length ? raw.stores : base.stores,
       drivers: Array.isArray(raw.drivers) && raw.drivers.length ? raw.drivers : base.drivers,
-      members: Array.isArray(raw.members) ? raw.members : [],
+      customers: Array.isArray(raw.customers) ? raw.customers : [],
       registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
       products: Array.isArray(raw.products) && raw.products.length ? raw.products : base.products,
       orders: Array.isArray(raw.orders) ? raw.orders : []
@@ -444,6 +491,69 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     }
   }
 
+  window.loginCustomer = function (e) {
+    e.preventDefault();
+    const phone = document.getElementById("loginPhone").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    const found = db.customers.find(c => c.phone === phone && c.password === pass);
+    if (!found) {
+      alert("رقم الهاتف أو كلمة السر غير صحيحة");
+      return;
+    }
+    saveUserSession({ id: found.id, name: found.name, phone: found.phone });
+    e.target.reset();
+    notify("مرحباً بك", `تم تسجيل دخولك يا ${found.name}`);
+    render();
+  };
+
+  window.logoutCustomer = function () {
+    saveUserSession(null);
+    notify("تم الخروج", "تم تسجيل خروجك من الحساب.");
+    render();
+  };
+
+  window.submitReg = function (e) {
+    e.preventDefault();
+    const role = document.getElementById("regRole").value;
+    const cat = document.getElementById("regCat").value;
+    const name = document.getElementById("regName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const password = document.getElementById("regPass").value;
+    const extra = document.getElementById("regExtra").value.trim();
+
+    if (role === "customer") {
+      if (db.customers.some(c => c.phone === phone)) {
+        alert("هذا الرقم مسجل مسبقاً، استخدم تسجيل الدخول.");
+        return;
+      }
+      const newCustomer = {
+        id: "c" + Date.now(),
+        name,
+        phone,
+        password,
+        createdAt: new Date().toLocaleString("ar-LY")
+      };
+      db.customers.push(newCustomer);
+      saveUserSession({ id: newCustomer.id, name: newCustomer.name, phone: newCustomer.phone });
+      e.target.reset();
+      toggleRegFields();
+      save();
+      notify("تم إنشاء حسابك الدائم", `أهلاً بك يا ${name}، حسابك محفوظ الآن.`);
+      return;
+    }
+
+    db.registrations.unshift({
+      id: "REG-" + String(Date.now()).slice(-5),
+      role, cat, name, phone, extra,
+      status: "pending",
+      createdAt: new Date().toLocaleString("ar-LY")
+    });
+    e.target.reset();
+    toggleRegFields();
+    save();
+    notify("تم إرسال الطلب", "تم إرسال طلب التسجيل وبانتظار موافقة الإدارة.");
+  };
+
   window.updateDeliveryFee = function (e) {
     e.preventDefault();
     const val = Number(document.getElementById("deliveryFeeInput").value);
@@ -464,25 +574,6 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.setFilterCat = function (cat) { filterCat = cat; filterStore = "all"; render(); };
   window.setFilterStore = function (id) { filterStore = id; render(); };
 
-  window.submitReg = function (e) {
-    e.preventDefault();
-    const role = document.getElementById("regRole").value;
-    const cat = document.getElementById("regCat").value;
-    const name = document.getElementById("regName").value.trim();
-    const phone = document.getElementById("regPhone").value.trim();
-    const extra = document.getElementById("regExtra").value.trim();
-    db.registrations.unshift({
-      id: "REG-" + String(Date.now()).slice(-5),
-      role, cat, name, phone, extra,
-      status: "pending",
-      createdAt: new Date().toLocaleString("ar-LY")
-    });
-    e.target.reset();
-    toggleRegCategory();
-    save();
-    notify("تم إرسال الطلب", "تم إرسال طلب التسجيل (بدون اشتراك شهري).");
-  };
-
   window.decideReg = function (id, decision) {
     const r = db.registrations.find(x => x.id === id);
     if (!r) return;
@@ -496,10 +587,6 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       } else if (r.role === "driver") {
         if (!db.drivers.some(d => d.regId === r.id)) {
           db.drivers.push({ id: "d" + Date.now(), name: r.name, regId: r.id });
-        }
-      } else {
-        if (!db.members.some(m => m.regId === r.id)) {
-          db.members.push({ id: "m" + Date.now(), role: r.role, name: r.name, phone: r.phone, regId: r.id });
         }
       }
     }
@@ -545,6 +632,10 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.openCart = function () {
     const fee = getFee();
     document.getElementById("cartFeeText").textContent = fee;
+    if (currentUser) {
+      document.getElementById("cName").value = currentUser.name;
+      document.getElementById("cPhone").value = currentUser.phone;
+    }
     const list = document.getElementById("cartList");
     list.innerHTML = cart.length ? cart.map((i, idx) => `<div class="order-item row"><div><b>${i.name}</b><br><small>${i.price} د.ل × ${i.qty}</small></div><button class="btn btn-red" type="button" onclick="delCart(${idx})">حذف</button></div>`).join("") : "<p>السلة فارغة</p>";
     const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -562,6 +653,7 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     db.orders.unshift({
       id: ordId,
       storeId: cart[0].storeId,
+      customerId: currentUser ? currentUser.id : null,
       name: document.getElementById("cName").value.trim() || "زبون",
       phone: document.getElementById("cPhone").value.trim() || "غير محدد",
       addr: document.getElementById("cAddr").value.trim() || "حسب GPS",
@@ -640,6 +732,11 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   window.resetAll = function () { if (confirm("إعادة ضبط البيانات؟")) { db = JSON.parse(JSON.stringify(SEED)); save(); } };
 
   function renderCustomer() {
+    document.getElementById("welcomeText").textContent = currentUser
+      ? `أهلاً بك يا ${currentUser.name} • حسابك الدائم مفعّل`
+      : "مطاعم • كافيهات • صيدليات • مواد تجميل • مواد تنظيف • ملابس • مواد منزلية";
+    document.getElementById("heroAuthBtn").textContent = currentUser ? `حسابي (${currentUser.name})` : "حسابي / تسجيل الدخول";
+
     document.getElementById("catChips").innerHTML = CATEGORIES.map(c =>
       `<button class="chip ${filterCat===c?'active':''}" type="button" onclick="setFilterCat('${c}')">${c}</button>`
     ).join("");
@@ -660,13 +757,25 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       return `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="tag">${st ? st.name : "نشاط"} • ${p.cat}</div><div class="title">${p.name}</div><div class="row"><span class="price">${p.price} د.ل</span><button class="btn btn-blue" type="button" onclick="addToCart('${p.id}')">أضف للسلة</button></div></div></div>`;
     }).join("");
 
-    document.getElementById("customerOrders").innerHTML = db.orders.length ? db.orders.map(o => {
-      const pct = ((Math.max(0, STAGES.indexOf(o.status)) + 1) / STAGES.length) * 100;
-      return `<div class="order-item"><div class="row"><b>${o.id} • كاش (${o.total} د.ل)</b><span class="badge">${o.status}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>`;
-    }).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
+    const myOrders = currentUser ? db.orders.filter(o => o.customerId === currentUser.id) : [];
+    document.getElementById("customerOrders").innerHTML = !currentUser
+      ? "<small style='color:#64748b'>سجّل دخولك من تبويب «حسابي» لمتابعة طلباتك الخاصة بك فقط.</small>"
+      : myOrders.length
+        ? myOrders.map(o => {
+            const pct = ((Math.max(0, STAGES.indexOf(o.status)) + 1) / STAGES.length) * 100;
+            return `<div class="order-item"><div class="row"><b>${o.id} • كاش (${o.total} د.ل)</b><span class="badge">${o.status}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>`;
+          }).join("")
+        : "<small style='color:#64748b'>لا توجد طلبات مسجلة بحسابك بعد</small>";
   }
 
   function renderRegister() {
+    document.getElementById("customerProfileBox").classList.toggle("hidden", !currentUser);
+    document.getElementById("customerAuthForms").classList.toggle("hidden", !!currentUser);
+    if (currentUser) {
+      document.getElementById("profName").textContent = currentUser.name;
+      document.getElementById("profPhone").textContent = currentUser.phone;
+    }
+
     const pending = db.registrations.filter(r => r.status === "pending").length;
     const approved = db.registrations.filter(r => r.status === "approved").length;
     document.getElementById("regStatusList").innerHTML =
@@ -721,11 +830,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   function renderAdmin() {
     if (!adminOk) return;
     const fee = getFee();
-    const pending = db.registrations.filter(r => r.status === "pending");
-
     document.getElementById("aFee").textContent = fee + " د.ل";
     document.getElementById("deliveryFeeInput").value = fee;
-    document.getElementById("aPending").textContent = pending.length;
+    document.getElementById("aCustomers").textContent = db.customers.length;
     document.getElementById("aOrders").textContent = db.orders.length;
     document.getElementById("aMembers").textContent = db.stores.length;
 
@@ -734,6 +841,10 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       const catText = r.role === "merchant" && r.cat ? ` • ${r.cat}` : "";
       return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role}${catText} ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
     }).join("") : "<small style='color:#64748b'>لا توجد طلبات تسجيل</small>";
+
+    document.getElementById("adminCustomers").innerHTML = db.customers.length ? db.customers.map(c =>
+      `<div class="order-item row"><div><b>${c.name}</b><br><small>هاتف: ${c.phone}</small></div><span class="badge ok">حساب دائم</span></div>`
+    ).join("") : "<small style='color:#64748b'>لا يوجد زبائن مسجلون بعد</small>";
 
     document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => {
       const drv = db.drivers.find(d => d.id === o.driverId);
