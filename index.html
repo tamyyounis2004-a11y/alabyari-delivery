@@ -15,33 +15,38 @@
     .top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
     .icon-btn { border: 0; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; padding: 8px 10px; border-radius: 12px; cursor: pointer; font-size: 12px; }
     .cart-btn { border: 0; background: #fff; color: #1d4ed8; font-weight: 800; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
     .hero { background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     .hero-copy { flex: 1 1 280px; }
     .hero h2 { margin: 0 0 6px; font-size: 20px; }
     .hero p { margin: 0 0 12px; font-size: 13px; opacity: .95; }
-    .hero-badge { width: 112px; height: 112px; border-radius: 24px; background: #fff; padding: 6px; object-fit: contain; box-shadow: 0 8px 20px rgba(15,23,42,.2); flex-shrink: 0; }
+    .hero-badge { width: 108px; height: 108px; border-radius: 24px; background: #fff; padding: 6px; object-fit: contain; box-shadow: 0 8px 20px rgba(15,23,42,.2); flex-shrink: 0; }
     .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-white { background: #fff; color: #1d4ed8; }
     .btn-blue { background: #1d4ed8; color: #fff; }
     .btn-green { background: #16a34a; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
     .btn-red { background: #dc2626; color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
     .btn-outline { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .chip { border: 1px solid #bfdbfe; background: #fff; color: #1d4ed8; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
     .chip.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .promo-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-    .card { background: #fff; border: 1px solid #dbeafe; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
-    .card img { width: 100%; height: 155px; object-fit: cover; background: #eff6ff; display: block; }
-    .card-body { padding: 12px; }
+    .card { background: #fff; border: 1px solid #dbeafe; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,.04); display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 150px; object-fit: cover; background: #eff6ff; display: block; }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .tag { font-size: 11px; color: #2563eb; font-weight: 700; }
-    .title { font-size: 15px; font-weight: 800; margin: 4px 0 10px; }
+    .title { font-size: 15px; font-weight: 800; }
+    .meta { font-size: 11px; color: #475569; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .price { color: #1d4ed8; font-weight: 900; font-size: 15px; }
+    .old-price { color: #94a3b8; text-decoration: line-through; font-size: 12px; margin-right: 4px; }
     .box { background: #fff; border: 1px solid #dbeafe; border-radius: 18px; padding: 14px; margin-top: 14px; }
     .box h3 { margin: 0 0 10px; font-size: 15px; color: #1e3a8a; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
     input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 13px; background: #fff; }
     .order-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
     .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
@@ -50,21 +55,24 @@
     .badge.wait { background: #fef3c7; color: #92400e; }
     .bar { height: 8px; background: #dbeafe; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .bar > div { height: 100%; background: #1d4ed8; transition: width .25s; }
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .stat { background: #1d4ed8; color: #fff; border-radius: 16px; padding: 14px; }
     .stat.green { background: #16a34a; color: #fff; }
+    .stat.amber { background: #d97706; color: #fff; }
     .stat.light { background: #fff; color: #0f172a; border: 1px solid #dbeafe; }
-    .stat b { display: block; font-size: 22px; margin-top: 4px; }
+    .stat b { display: block; font-size: 20px; margin-top: 4px; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid #dbeafe; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; gap: 3px; }
     .nav-btn { border: 0; background: transparent; color: #475569; font-weight: 700; font-size: 11px; padding: 10px 2px; border-radius: 12px; cursor: pointer; }
     .nav-btn.active { background: #eff6ff; color: #1d4ed8; font-weight: 900; }
     .modal { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal.open { display: flex; }
-    .modal-card { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .modal-card { background: #fff; width: 100%; max-width: 490px; border-radius: 22px; padding: 18px; max-height: 90vh; overflow-y: auto; }
     .hidden { display: none !important; }
     .msg { font-size: 12px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(15,23,42,.25); display: inline-block; }
     .toast-wrap { position: fixed; top: 74px; left: 16px; right: 16px; z-index: 60; display: grid; gap: 8px; pointer-events: none; max-width: 440px; margin: 0 auto; }
-    .toast { background: #0f172a; color: #fff; padding: 12px 14px; border-radius: 14px; font-size: 13px; box-shadow: 0 10px 25px rgba(15,23,42,.25); pointer-events: auto; }
+    .toast { background: #0f172a; color: #fff; padding: 12px 14px; border-radius: 14px; font-size: 13px; box-shadow: 0 10px 25px rgba(15,23,42,.25); pointer-events: auto; border-right: 4px solid #3b82f6; }
+    .rating-row { display: flex; gap: 4px; margin-top: 6px; }
+    .star-btn { border: 1px solid #bfdbfe; background: #fff; color: #1d4ed8; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -74,7 +82,7 @@
     <img class="logo-img" src="./B85D7706-7F96-4968-918D-947DE96F039B.png" alt="شعار الأبياري" onerror="this.src=window.__ALABYARI_LOGO__" />
     <div>
       <h1>الأبياري للتوصيل</h1>
-      <small id="syncBadge">توصيل أسرع • طلب أسهل • رسوم التوصيل: <span id="hdrFee">5</span> د.ل</small>
+      <small id="syncBadge">توصيل أسرع • طلب أسهل • يبدأ من <span id="hdrFee">5</span> د.ل</small>
     </div>
   </div>
   <div class="top-actions">
@@ -91,22 +99,38 @@
     <div class="hero">
       <div class="hero-copy">
         <h2>💙 أهلاً بيك في الأبياري!</h2>
-        <p id="welcomeText">اطلب اللي تبيه وإحنا نوصلوه لين عندك 🛵 • مطاعم • كافيهات • صيدليات • تجميل • تنظيف • ملابس • منزلية</p>
+        <p id="welcomeText">اطلب اللي تبيه وإحنا نوصلوه لين عندك 🛵 • حساب تلقائي للتوصيل حسب المسافة وعروض يومية</p>
         <div class="row">
           <button class="btn btn-white" type="button" onclick="getGPS()">تحديد موقعي بالـ GPS</button>
-          <button class="btn btn-outline" type="button" onclick="go('register')" id="heroAuthBtn">حسابي / تسجيل الدخول</button>
+          <button class="btn btn-outline" type="button" onclick="go('register')" id="heroAuthBtn">دخول برقم الهاتف</button>
         </div>
-        <div class="msg" id="gpsText">الموقع: الأبياري (افتراضي)</div>
+        <div class="msg" id="gpsText">الموقع: الأبياري (32.1148, 20.0686)</div>
       </div>
       <img class="hero-badge" src="./B85D7706-7F96-4968-918D-947DE96F039B.png" alt="الأبياري" onerror="this.src=window.__ALABYARI_LOGO__" />
     </div>
 
+    <div class="promo-banner" id="promoBanner"></div>
+
+    <div class="search-bar">
+      <input id="searchInput" type="search" placeholder="ابحث عن محل، مطعم، صيدلية أو منتج..." oninput="setSearchQuery(this.value)" style="flex:1;min-width:220px" />
+      <select id="openFilter" onchange="setOpenFilter(this.value)" style="max-width:170px">
+        <option value="all">كل المحلات</option>
+        <option value="open">المفتوحة الآن</option>
+      </select>
+    </div>
+
     <div class="filters" id="catChips"></div>
     <div class="filters" id="storeChips"></div>
+    <div class="box" id="storeRatingBox" style="margin-top:0;margin-bottom:12px"></div>
     <div class="grid" id="productCards"></div>
 
     <div class="box">
-      <h3>متابعة طلباتي</h3>
+      <h3>تتبع الطلبات النشطة على الخريطة</h3>
+      <div id="customerActiveOrders"></div>
+    </div>
+
+    <div class="box">
+      <h3>سجل طلباتي</h3>
       <div id="customerOrders"></div>
     </div>
   </section>
@@ -120,7 +144,7 @@
           <p style="margin:4px 0 0;font-size:13px;color:#334155">
             مرحباً <strong id="profName"></strong> • رقم الهاتف: <strong id="profPhone"></strong>
           </p>
-          <small style="color:#64748b">حسابك محفوظ دائماً على جهازك وفي قاعدة البيانات.</small>
+          <small style="color:#64748b">رقمك خاص بك ولا يظهر للمحلات أو الكباتن إلا عند توصيل طلب نشط.</small>
         </div>
         <button class="btn btn-red" type="button" onclick="logoutCustomer()">تسجيل خروج</button>
       </div>
@@ -128,9 +152,9 @@
 
     <div id="customerAuthForms">
       <form class="box" onsubmit="loginCustomer(event)">
-        <h3>تسجيل دخول الزبون (حسابك الدائم)</h3>
+        <h3>تسجيل الدخول برقم الهاتف</h3>
         <div class="form-grid">
-          <input id="loginPhone" type="tel" required placeholder="رقم الهاتف" />
+          <input id="loginPhone" type="tel" required placeholder="رقم الهاتف (مثال: 094xxxxxxx)" />
           <input id="loginPass" type="password" required placeholder="كلمة السر الخاصة بك" />
         </div>
         <button class="btn btn-blue" style="margin-top:10px;width:100%" type="submit">دخول</button>
@@ -138,10 +162,9 @@
 
       <form class="box" onsubmit="submitReg(event)">
         <h3>إنشاء حساب جديد (زبون / محل / كابتن)</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:0">بياناتك سرية ولا تظهر للعامة. لا يوجد اشتراك شهري.</p>
         <div class="form-grid">
           <select id="regRole" required onchange="toggleRegFields()">
-            <option value="customer">زبون (حساب دائم بكلمة سر)</option>
+            <option value="customer">زبون (حساب دائم برقم الهاتف)</option>
             <option value="merchant">نشاط / محل تجاري</option>
             <option value="driver">كابتن توصيل</option>
           </select>
@@ -155,12 +178,12 @@
             <option value="مواد منزلية">مواد منزلية</option>
             <option value="أخرى">مجال تجاري آخر</option>
           </select>
-          <input id="regName" type="text" required placeholder="الاسم الحقيقي الكامل" />
-          <input id="regPhone" type="tel" required placeholder="رقم الهاتف الحقيقي (مثال: 094xxxxxxx)" />
+          <input id="regName" type="text" required placeholder="الاسم الكامل" />
+          <input id="regPhone" type="tel" required placeholder="رقم الهاتف (مثال: 094xxxxxxx)" />
           <input id="regPass" type="password" placeholder="كلمة سر خاصة بحسابك (للزبون)" />
           <input id="regExtra" type="text" class="hidden" placeholder="اسم المحل أو النشاط التجاري" />
         </div>
-        <button class="btn btn-green" style="margin-top:12px;width:100%" type="submit">إنشاء الحساب الآن</button>
+        <button class="btn btn-green" style="margin-top:12px;width:100%" type="submit">إرسال التسجيل</button>
       </form>
     </div>
 
@@ -176,11 +199,17 @@
       <div class="row">
         <div>
           <h3>لوحة المحلات والأنشطة التجارية</h3>
-          <small style="color:#64748b">بدون اشتراك شهري • بيانات الزبائن مخفية عن المحل</small>
+          <small style="color:#64748b">أرقام الزبائن مخفية عن المحل • تحكم في أوقات العمل والخصومات</small>
         </div>
         <select id="merchantStore" style="max-width:280px" onchange="renderMerchant()"></select>
       </div>
+      <div class="form-grid" style="margin-top:10px">
+        <input id="mOpenTime" type="time" onchange="updateStoreHours()" />
+        <input id="mCloseTime" type="time" onchange="updateStoreHours()" />
+        <input id="mDiscount" type="number" min="0" max="80" placeholder="خصم المحل %" onchange="updateStoreDiscount()" />
+      </div>
     </div>
+
     <form class="box" onsubmit="addProduct(event)">
       <h3>إضافة منتج أو خدمة جديدة</h3>
       <div class="form-grid">
@@ -195,6 +224,7 @@
       </div>
       <img id="pPreview" class="hidden" style="width:72px;height:72px;object-fit:cover;border-radius:12px;margin-top:10px" alt="معاينة" />
     </form>
+
     <div class="box">
       <h3>الطلبات الواردة</h3>
       <div id="merchantOrders"></div>
@@ -212,10 +242,10 @@
         <h3>لوحة كابتن التوصيل</h3>
         <div class="row">
           <select id="driverSelect" style="max-width:210px" onchange="renderDriver()"></select>
-          <button class="btn btn-blue" type="button" onclick="getGPS()">موقعي</button>
+          <button class="btn btn-blue" type="button" onclick="updateDriverLiveGPS()">تحديث موقعي المباشر</button>
         </div>
       </div>
-      <small style="color:#64748b">بدون اشتراك شهري • رقم واسم وموقع الزبون يظهرون لك فقط بعد قبول الطلب، ويختفون تلقائياً بعد «تم التوصيل».</small>
+      <small style="color:#64748b">رقم واسم وموقع الزبون يظهرون لك فقط بعد قبول الطلب، ويختفون تلقائياً بعد «تم التوصيل».</small>
 
       <form class="box" onsubmit="updateDriverPhone(event)" style="margin-top:12px">
         <h3>تعديل رقم هاتفي</h3>
@@ -225,12 +255,15 @@
         </div>
       </form>
     </div>
+
     <div class="stats">
       <div class="stat"><span>المسلّمة</span><b id="dCount">0</b></div>
-      <div class="stat light"><span>رسوم التوصيل المكتسبة</span><b id="dEarn">0 د.ل</b></div>
+      <div class="stat green"><span>صافي أرباح الكابتن</span><b id="dEarn">0 د.ل</b></div>
+      <div class="stat light"><span>عمولة المنصة المخصومة</span><b id="dComm">0 د.ل</b></div>
     </div>
+
     <div class="box">
-      <h3>الطلبات المتاحة</h3>
+      <h3>الطلبات المتاحة والمباشرة</h3>
       <div id="driverOrders"></div>
     </div>
   </section>
@@ -246,32 +279,37 @@
         <button class="btn btn-blue" style="width:100%" type="submit">دخول</button>
       </form>
     </div>
+
     <div id="adminBody" class="hidden">
       <div class="stats">
         <div class="stat green"><span>أرباح المبيعات (الكل)</span><b id="aSalesProfit">0 د.ل</b></div>
-        <div class="stat"><span>رسوم التوصيل الحالية</span><b id="aFee">5 د.ل</b></div>
+        <div class="stat amber"><span>عمولات المنصة من التوصيل</span><b id="aPlatformComm">0 د.ل</b></div>
+        <div class="stat"><span>إجمالي رسوم التوصيل</span><b id="aDeliveryTotal">0 د.ل</b></div>
         <div class="stat light"><span>مبيعات المنتجات</span><b id="aItemsTotal">0 د.ل</b></div>
-        <div class="stat light"><span>إجمالي رسوم التوصيل</span><b id="aDeliveryTotal">0 د.ل</b></div>
-        <div class="stat light"><span>الزبائن المسجلون</span><b id="aCustomers">0</b></div>
+        <div class="stat light"><span>الزبائن</span><b id="aCustomers">0</b></div>
         <div class="stat light"><span>الطلبات</span><b id="aOrders">0</b></div>
-        <div class="stat light"><span>الأنشطة المعتمدة</span><b id="aMembers">0</b></div>
+        <div class="stat light"><span>المحلات النشطة</span><b id="aMembers">0</b></div>
       </div>
 
-      <form class="box" onsubmit="updateDeliveryFee(event)">
-        <h3>التحكم في رسوم التوصيل</h3>
+      <form class="box" onsubmit="updatePricingConfig(event)">
+        <h3>إعدادات التسعير والعمولات والعروض</h3>
         <div class="form-grid">
-          <input id="deliveryFeeInput" type="number" step="0.5" min="0" required placeholder="رسوم التوصيل (د.ل)" />
-          <button class="btn btn-green" type="submit">حفظ رسوم التوصيل</button>
+          <input id="baseFeeInput" type="number" step="0.5" min="0" required placeholder="حد أدنى للتوصيل (د.ل)" />
+          <input id="perKmInput" type="number" step="0.5" min="0" required placeholder="سعر كل كم (د.ل)" />
+          <input id="commissionInput" type="number" step="1" min="0" max="100" required placeholder="عمولة المنصة %" />
+          <input id="promoCodeInput" type="text" placeholder="كود خصم (مثال: ABYARI10)" />
+          <input id="promoPercentInput" type="number" step="1" min="0" max="80" placeholder="نسبة الكود %" />
+          <button class="btn btn-green" type="submit">حفظ الإعدادات</button>
         </div>
       </form>
 
       <div class="box">
-        <h3>إدارة المحلات والأنشطة (إلغاء محل واحد فقط)</h3>
+        <h3>إدارة المحلات (إيقاف مؤقت / تشغيل / إلغاء)</h3>
         <div id="adminStoresList"></div>
       </div>
 
       <div class="box">
-        <h3>إدارة الكباتن (إلغاء كابتن واحد فقط)</h3>
+        <h3>إدارة الكباتن (إيقاف مؤقت / تشغيل / إلغاء)</h3>
         <div id="adminDriversList"></div>
       </div>
 
@@ -281,12 +319,12 @@
       </div>
 
       <div class="box">
-        <h3>الزبائن أصحاب الحسابات الدائمة (إلغاء حساب واحد فقط)</h3>
+        <h3>الزبائن (أرقام خاصة بالإدارة فقط)</h3>
         <div id="adminCustomers"></div>
       </div>
 
       <div class="box">
-        <h3>جميع الطلبات (إلغاء طلب توصيل واحد فقط)</h3>
+        <h3>جميع الطلبات (إلغاء / متابعة)</h3>
         <div id="adminOrders"></div>
       </div>
 
@@ -302,7 +340,7 @@
 <div class="modal" id="cartModal">
   <div class="modal-card">
     <div class="row" style="margin-bottom:10px">
-      <h3 style="margin:0;color:#1e3a8a">سلة الطلبات</h3>
+      <h3 style="margin:0;color:#1e3a8a">سلة المشتريات</h3>
       <button class="btn" type="button" onclick="closeCart()">✕</button>
     </div>
     <div id="cartList"></div>
@@ -310,7 +348,11 @@
       <input id="cName" type="text" placeholder="اسم الزبون" />
       <input id="cPhone" type="tel" placeholder="رقم الهاتف (مثال: 094xxxxxxx)" />
       <input id="cAddr" type="text" placeholder="العنوان أو أقرب نقطة دالة" />
-      <div class="msg" style="background:#eff6ff;color:#1d4ed8;width:100%;text-align:center">الدفع كاش عند الاستلام • رسوم التوصيل: <span id="cartFeeText">5</span> د.ل</div>
+      <div class="row">
+        <input id="cPromo" type="text" placeholder="كود خصم (اختياري)" style="flex:1" />
+        <button class="btn btn-outline btn-sm" type="button" onclick="applyPromoCheck()">تطبيق</button>
+      </div>
+      <div class="msg" id="cartPricingSummary" style="background:#eff6ff;color:#1d4ed8;width:100%;text-align:center"></div>
       <div class="row"><strong>الإجمالي:</strong><strong id="cartTotal">0 د.ل</strong></div>
       <button class="btn btn-blue" type="button" onclick="sendOrder()">تأكيد وإرسال الطلب</button>
     </div>
@@ -330,12 +372,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 (function () {
-  const KEY = "alabyari_cloud_v8";
+  const KEY = "alabyari_cloud_v10";
   const USER_SESSION_KEY = "alabyari_user_session";
-  const DEFAULT_FEE = 5;
   const ADMIN_EMAIL = "tamyyounis2004@gmail.com";
   const ADMIN_PASS_PLAIN = "091106051413112004";
-  const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل"];
+  const STAGES = ["جديد", "قيد التجهيز", "جاهز للاستلام", "في الطريق", "تم التوصيل", "ملغي"];
   const ROLE_LABEL = { merchant: "نشاط تجاري", driver: "كابتن توصيل", customer: "زبون" };
   const CATEGORIES = ["الكل", "مطاعم", "كافيهات", "صيدليات", "مواد تجميل", "مواد تنظيف", "ملابس", "مواد منزلية"];
   const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#dbeafe"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#1d4ed8" font-size="24" font-family="Arial">الأبياري</text></svg>');
@@ -356,17 +397,21 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   const stateDocRef = doc(firestore, "alabyari_state", "main");
 
   const SEED = {
-    deliveryFee: DEFAULT_FEE,
+    deliveryFee: 5,
+    perKmFee: 1.5,
+    platformCommissionPct: 20,
+    promoCode: "ABYARI10",
+    promoPercent: 10,
     stores: [
-      { id: "s1", name: "مطعم الأبياري", cat: "مطاعم" },
-      { id: "s2", name: "كافيه الأبياري", cat: "كافيهات" },
-      { id: "s3", name: "صيدلية الأبياري", cat: "صيدليات" },
-      { id: "s4", name: "ركن الجمال ومواد التجميل", cat: "مواد تجميل" },
-      { id: "s5", name: "مركز مواد التنظيف", cat: "مواد تنظيف" },
-      { id: "s6", name: "معرض الملابس العصرية", cat: "ملابس" },
-      { id: "s7", name: "بيت الأبياري للمواد المنزلية", cat: "مواد منزلية" }
+      { id: "s1", name: "مطعم الأبياري", cat: "مطاعم", open: "08:00", close: "23:59", discount: 0, active: true, lat: 32.1148, lng: 20.0686, ratings: [] },
+      { id: "s2", name: "كافيه الأبياري", cat: "كافيهات", open: "07:00", close: "23:30", discount: 10, active: true, lat: 32.1160, lng: 20.0700, ratings: [] },
+      { id: "s3", name: "صيدلية الأبياري", cat: "صيدليات", open: "00:00", close: "23:59", discount: 0, active: true, lat: 32.1135, lng: 20.0660, ratings: [] },
+      { id: "s4", name: "ركن الجمال ومواد التجميل", cat: "مواد تجميل", open: "09:00", close: "22:00", discount: 5, active: true, lat: 32.1155, lng: 20.0720, ratings: [] },
+      { id: "s5", name: "مركز مواد التنظيف", cat: "مواد تنظيف", open: "08:30", close: "21:30", discount: 0, active: true, lat: 32.1120, lng: 20.0690, ratings: [] },
+      { id: "s6", name: "معرض الملابس العصرية", cat: "ملابس", open: "10:00", close: "22:30", discount: 15, active: true, lat: 32.1170, lng: 20.0650, ratings: [] },
+      { id: "s7", name: "بيت الأبياري للمواد المنزلية", cat: "مواد منزلية", open: "09:00", close: "22:00", discount: 0, active: true, lat: 32.1140, lng: 20.0740, ratings: [] }
     ],
-    drivers: [{ id: "d1", name: "كابتن سالم", phone: "" }],
+    drivers: [{ id: "d1", name: "كابتن سالم", phone: "", active: true, gps: { lat: 32.1148, lng: 20.0686 } }],
     customers: [],
     registrations: [],
     products: [
@@ -386,26 +431,46 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
   let cart = [];
   let filterCat = "الكل";
   let filterStore = "all";
+  let searchQuery = "";
+  let openOnly = false;
+  let appliedPromo = false;
   let gps = { lat: 32.1148, lng: 20.0686 };
   let fileImg = "";
   let adminOk = false;
-  let lastOrderCount = db.orders.length;
+  let cloudReady = false;
+  let seenOrderIds = new Set(db.orders.map(o => o.id));
+  let seenRegIds = new Set(db.registrations.map(r => r.id));
+  let seenCustomerIds = new Set(db.customers.map(c => c.id));
+  let seenStatusMap = new Map(db.orders.map(o => [o.id, o.status]));
 
   function loadUserSession() {
-    try { return JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "null"); }
-    catch { return null; }
+    try { return JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "null"); } catch { return null; }
   }
   function saveUserSession(user) {
     currentUser = user;
-    try {
-      if (user) localStorage.setItem(USER_SESSION_KEY, JSON.stringify(user));
-      else localStorage.removeItem(USER_SESSION_KEY);
-    } catch {}
+    try { if (user) localStorage.setItem(USER_SESSION_KEY, JSON.stringify(user)); else localStorage.removeItem(USER_SESSION_KEY); } catch {}
   }
 
-  function getFee() {
-    const n = Number(db.deliveryFee);
-    return Number.isFinite(n) && n >= 0 ? n : DEFAULT_FEE;
+  function normalizeDb(raw) {
+    const base = JSON.parse(JSON.stringify(SEED));
+    if (!raw || typeof raw !== "object") return base;
+    return {
+      deliveryFee: Number.isFinite(Number(raw.deliveryFee)) ? Math.max(0, Number(raw.deliveryFee)) : base.deliveryFee,
+      perKmFee: Number.isFinite(Number(raw.perKmFee)) ? Math.max(0, Number(raw.perKmFee)) : base.perKmFee,
+      platformCommissionPct: Number.isFinite(Number(raw.platformCommissionPct)) ? Math.min(100, Math.max(0, Number(raw.platformCommissionPct))) : base.platformCommissionPct,
+      promoCode: String(raw.promoCode || base.promoCode).trim().toUpperCase(),
+      promoPercent: Number.isFinite(Number(raw.promoPercent)) ? Math.min(80, Math.max(0, Number(raw.promoPercent))) : base.promoPercent,
+      stores: Array.isArray(raw.stores) ? raw.stores.map(s => ({ active: true, open: "08:00", close: "23:59", discount: 0, lat: 32.1148, lng: 20.0686, ratings: [], ...s })) : base.stores,
+      drivers: Array.isArray(raw.drivers) ? raw.drivers.map(d => ({ active: true, gps: { lat: 32.1148, lng: 20.0686 }, ...d })) : base.drivers,
+      customers: Array.isArray(raw.customers) ? raw.customers : [],
+      registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
+      products: Array.isArray(raw.products) ? raw.products : base.products,
+      orders: Array.isArray(raw.orders) ? raw.orders : []
+    };
+  }
+
+  function loadLocal() {
+    try { return normalizeDb(JSON.parse(localStorage.getItem(KEY) || "null")); } catch { return JSON.parse(JSON.stringify(SEED)); }
   }
 
   function playBeep() {
@@ -413,12 +478,8 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 880;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
+      osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(ctx.destination); osc.start();
       setTimeout(() => { osc.stop(); ctx.close(); }, 180);
     } catch {}
   }
@@ -431,20 +492,128 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
       el.className = "toast";
       el.innerHTML = `<strong>${title}</strong><br><small>${body}</small>`;
       wrap.appendChild(el);
-      setTimeout(() => el.remove(), 4500);
+      setTimeout(() => el.remove(), 5000);
     }
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(title, { body }); } catch {}
+      try { new Notification(title, { body, icon: "./B85D7706-7F96-4968-918D-947DE96F039B.png" }); } catch {}
     }
   }
 
   window.enableNotifications = async function () {
-    if (!("Notification" in window)) {
-      notify("الإشعارات مفعّلة", "تم تفعيل التنبيهات الصوتية والداخلية.");
-      return;
-    }
+    if (!("Notification" in window)) { notify("الإشعارات مفعّلة", "التنبيهات الداخلية والصوتية تعمل."); return; }
     const perm = await Notification.requestPermission();
-    notify("الإشعارات", perm === "granted" ? "تم تفعيل إشعارات المتصفح والتطبيق." : "التنبيهات الداخلية والصوتية مفعّلة.");
+    notify("الإشعارات", perm === "granted" ? "تم تفعيل إشعارات المتصفح." : "التنبيهات الداخلية مفعّلة.");
+  };
+
+  function distKm(a, b, c, d) {
+    const R = 6371, x = (c - a) * Math.PI / 180, y = (d - b) * Math.PI / 180;
+    const h = Math.sin(x / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(y / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  function isStoreOpen(store) {
+    if (!store || store.active === false) return false;
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    const [oh, om] = String(store.open || "00:00").split(":").map(Number);
+    const [ch, cm] = String(store.close || "23:59").split(":").map(Number);
+    const openM = (oh || 0) * 60 + (om || 0);
+    const closeM = (ch || 23) * 60 + (cm || 59);
+    if (closeM >= openM) return cur >= openM && cur <= closeM;
+    return cur >= openM || cur <= closeM;
+  }
+
+  function getStoreRatingAvg(store) {
+    const r = Array.isArray(store?.ratings) ? store.ratings : [];
+    if (!r.length) return "جديد";
+    return (r.reduce((s, x) => s + Number(x || 0), 0) / r.length).toFixed(1) + " ★ (" + r.length + ")";
+  }
+
+  function getProductPrice(p) {
+    const st = db.stores.find(s => s.id === p.storeId);
+    const disc = st ? Number(st.discount || 0) : 0;
+    const base = Number(p.price || 0);
+    return disc > 0 ? Math.max(0.5, Number((base * (1 - disc / 100)).toFixed(2))) : base;
+  }
+
+  function calcDeliveryFeeForStore(storeId) {
+    const st = db.stores.find(s => s.id === storeId);
+    const km = st ? distKm(gps.lat, gps.lng, st.lat || 32.1148, st.lng || 20.0686) : 1.5;
+    const raw = Number(db.deliveryFee || 5) + km * Number(db.perKmFee || 1.5);
+    return { km: Number(km.toFixed(1)), fee: Math.max(Number(db.deliveryFee || 5), Math.round(raw * 2) / 2) };
+  }
+
+  function syncSeenSets(state) {
+    seenOrderIds = new Set(state.orders.map(o => o.id));
+    seenRegIds = new Set(state.registrations.map(r => r.id));
+    seenCustomerIds = new Set(state.customers.map(c => c.id));
+    seenStatusMap = new Map(state.orders.map(o => [o.id, o.status]));
+  }
+
+  function alertOnNewEntries(nextDb) {
+    if (!cloudReady) { syncSeenSets(nextDb); return; }
+    nextDb.orders.filter(o => !seenOrderIds.has(o.id)).forEach(o => notify("طلب جديد", `رقم ${o.id} • ${o.name} (${o.total} د.ل)`));
+    nextDb.orders.forEach(o => {
+      const prev = seenStatusMap.get(o.id);
+      if (prev && prev !== o.status && currentUser && o.customerId === currentUser.id) {
+        notify("تحديث حالة طلبك", `الطلب ${o.id} أصبح: ${o.status}`);
+      }
+    });
+    nextDb.registrations.filter(r => !seenRegIds.has(r.id)).forEach(r => notify("تسجيل جديد", `${ROLE_LABEL[r.role] || r.role}: ${r.name}`));
+    nextDb.customers.filter(c => !seenCustomerIds.has(c.id)).forEach(c => notify("زبون جديد", `انضم ${c.name}`));
+    syncSeenSets(nextDb);
+  }
+
+  function setSyncBadge(text) {
+    const el = document.getElementById("syncBadge");
+    if (el) el.innerHTML = `${text} • يبدأ من <span id="hdrFee">${db.deliveryFee}</span> د.ل`;
+  }
+
+  async function save() {
+    db = normalizeDb(db);
+    syncSeenSets(db);
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+    render();
+    try { await setDoc(stateDocRef, db, { merge: false }); setSyncBadge("توصيل أسرع • متصل بالسحابة"); }
+    catch { setSyncBadge("توصيل أسرع • وضع محلي مؤقت"); }
+  }
+
+  async function initCloudSync() {
+    try {
+      const snap = await getDoc(stateDocRef);
+      if (snap.exists()) { db = normalizeDb(snap.data()); syncSeenSets(db); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} render(); }
+      else { await setDoc(stateDocRef, db, { merge: false }); syncSeenSets(db); }
+      cloudReady = true;
+      setSyncBadge("توصيل أسرع • متصل بالسحابة");
+      onSnapshot(stateDocRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const nextDb = normalizeDb(docSnap.data());
+        alertOnNewEntries(nextDb);
+        db = nextDb;
+        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+        render();
+      });
+    } catch { setSyncBadge("توصيل أسرع • تحقق من قواعد Firestore"); }
+  }
+
+  window.setSearchQuery = function (v) { searchQuery = v.trim().toLowerCase(); renderCustomer(); };
+  window.setOpenFilter = function (v) { openOnly = v === "open"; renderCustomer(); };
+  window.setFilterCat = function (cat) { filterCat = cat; filterStore = "all"; renderCustomer(); };
+  window.setFilterStore = function (id) { filterStore = id; renderCustomer(); };
+
+  window.rateStore = function (storeId, stars) {
+    const st = db.stores.find(s => s.id === storeId);
+    if (!st) return;
+    st.ratings = Array.isArray(st.ratings) ? st.ratings : [];
+    st.ratings.push(stars);
+    save();
+    notify("شكراً لتقييمك", `تم تسجيل تقييم ${stars} ★ لـ ${st.name}`);
+  };
+
+  window.go = function (v) {
+    ["customer", "register", "merchant", "driver", "admin"].forEach(id => document.getElementById("view-" + id).classList.toggle("hidden", id !== v));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+    render();
   };
 
   window.toggleRegFields = function () {
@@ -454,91 +623,19 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     document.getElementById("regPass").required = role === "customer";
   };
 
-  function normalizeDb(raw) {
-    const base = JSON.parse(JSON.stringify(SEED));
-    if (!raw || typeof raw !== "object") return base;
-    const fee = Number(raw.deliveryFee);
-    return {
-      deliveryFee: Number.isFinite(fee) && fee >= 0 ? fee : base.deliveryFee,
-      stores: Array.isArray(raw.stores) ? raw.stores : base.stores,
-      drivers: Array.isArray(raw.drivers) ? raw.drivers : base.drivers,
-      customers: Array.isArray(raw.customers) ? raw.customers : [],
-      registrations: Array.isArray(raw.registrations) ? raw.registrations : [],
-      products: Array.isArray(raw.products) ? raw.products : base.products,
-      orders: Array.isArray(raw.orders) ? raw.orders : []
-    };
-  }
-
-  function loadLocal() {
-    try { return normalizeDb(JSON.parse(localStorage.getItem(KEY) || "null")); }
-    catch { return JSON.parse(JSON.stringify(SEED)); }
-  }
-
-  function setSyncBadge(text) {
-    const el = document.getElementById("syncBadge");
-    if (el) el.innerHTML = `${text} • رسوم التوصيل: <span id="hdrFee">${getFee()}</span> د.ل`;
-  }
-
-  async function save() {
-    db = normalizeDb(db);
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
-    render();
-    try {
-      await setDoc(stateDocRef, db, { merge: false });
-      setSyncBadge("توصيل أسرع • متصل بالسحابة");
-    } catch {
-      setSyncBadge("توصيل أسرع • وضع محلي مؤقت");
-    }
-  }
-
-  async function initCloudSync() {
-    try {
-      const snap = await getDoc(stateDocRef);
-      if (snap.exists()) {
-        db = normalizeDb(snap.data());
-        lastOrderCount = db.orders.length;
-        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
-        render();
-      } else {
-        await setDoc(stateDocRef, db, { merge: false });
-      }
-      setSyncBadge("توصيل أسرع • متصل بالسحابة");
-      onSnapshot(stateDocRef, (docSnap) => {
-        if (!docSnap.exists()) return;
-        const nextDb = normalizeDb(docSnap.data());
-        if (nextDb.orders.length > lastOrderCount) {
-          notify("طلب جديد", "وصل طلب توصيل جديد إلى النظام.");
-        }
-        lastOrderCount = nextDb.orders.length;
-        db = nextDb;
-        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
-        render();
-      });
-    } catch {
-      setSyncBadge("توصيل أسرع • تحقق من قواعد Firestore");
-    }
-  }
-
   window.loginCustomer = function (e) {
     e.preventDefault();
     const phone = document.getElementById("loginPhone").value.trim();
     const pass = document.getElementById("loginPass").value;
     const found = db.customers.find(c => c.phone === phone && c.password === pass);
-    if (!found) {
-      alert("رقم الهاتف أو كلمة السر غير صحيحة");
-      return;
-    }
+    if (!found) { alert("رقم الهاتف أو كلمة السر غير صحيحة"); return; }
     saveUserSession({ id: found.id, name: found.name, phone: found.phone });
     e.target.reset();
     notify("مرحباً بك", `تم تسجيل دخولك يا ${found.name}`);
     render();
   };
 
-  window.logoutCustomer = function () {
-    saveUserSession(null);
-    notify("تم الخروج", "تم تسجيل خروجك من الحساب.");
-    render();
-  };
+  window.logoutCustomer = function () { saveUserSession(null); render(); };
 
   window.submitReg = function (e) {
     e.preventDefault();
@@ -548,132 +645,80 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     const phone = document.getElementById("regPhone").value.trim();
     const password = document.getElementById("regPass").value;
     const extra = document.getElementById("regExtra").value.trim();
-
     if (role === "customer") {
-      if (!password) { alert("أدخل كلمة سر لحساب الزبون"); return; }
-      if (db.customers.some(c => c.phone === phone)) {
-        alert("هذا الرقم مسجل مسبقاً، استخدم تسجيل الدخول.");
-        return;
-      }
-      const newCustomer = {
-        id: "c" + Date.now(),
-        name,
-        phone,
-        password,
-        createdAt: new Date().toLocaleString("ar-LY")
-      };
-      db.customers.push(newCustomer);
-      saveUserSession({ id: newCustomer.id, name: newCustomer.name, phone: newCustomer.phone });
-      e.target.reset();
-      toggleRegFields();
-      save();
-      notify("تم إنشاء حسابك الدائم", `أهلاً بك يا ${name}، حسابك محفوظ الآن.`);
+      if (!password) { alert("أدخل كلمة سر"); return; }
+      if (db.customers.some(c => c.phone === phone)) { alert("هذا الرقم مسجل مسبقاً"); return; }
+      const cust = { id: "c" + Date.now(), name, phone, password };
+      db.customers.push(cust);
+      saveUserSession({ id: cust.id, name: cust.name, phone: cust.phone });
+      e.target.reset(); toggleRegFields(); save();
+      notify("تم إنشاء الحساب", `أهلاً بك يا ${name}`);
       return;
     }
-
-    db.registrations.unshift({
-      id: "REG-" + String(Date.now()).slice(-5),
-      role, cat, name, phone, extra,
-      status: "pending",
-      createdAt: new Date().toLocaleString("ar-LY")
-    });
-    e.target.reset();
-    toggleRegFields();
-    save();
-    notify("تم إرسال الطلب", "تم إرسال طلب التسجيل وبانتظار موافقة الإدارة.");
+    db.registrations.unshift({ id: "REG-" + String(Date.now()).slice(-5), role, cat, name, phone, extra, status: "pending" });
+    e.target.reset(); toggleRegFields(); save();
+    notify("تسجيل جديد", `${ROLE_LABEL[role]}: ${name}`);
   };
-
-  window.updateDeliveryFee = function (e) {
-    e.preventDefault();
-    const val = Number(document.getElementById("deliveryFeeInput").value);
-    if (!Number.isFinite(val) || val < 0) { alert("أدخل رقماً صحيحاً"); return; }
-    db.deliveryFee = val;
-    save();
-    notify("تم التحديث", `رسوم التوصيل الجديدة: ${val} د.ل`);
-  };
-
-  window.updateDriverPhone = function (e) {
-    e.preventDefault();
-    const did = document.getElementById("driverSelect").value;
-    const newPhone = document.getElementById("driverNewPhone").value.trim();
-    const drv = db.drivers.find(d => d.id === did);
-    if (!drv || !newPhone) return;
-
-    drv.phone = newPhone;
-    if (drv.regId) {
-      const reg = db.registrations.find(r => r.id === drv.regId);
-      if (reg) reg.phone = newPhone;
-    }
-    e.target.reset();
-    save();
-    notify("تم التحديث", "تم حفظ رقم هاتف الكابتن الجديد.");
-  };
-
-  window.deleteSingleOrder = function (id) {
-    if (!confirm(`إلغاء وحذف الطلب ${id} فقط؟`)) return;
-    db.orders = db.orders.filter(o => o.id !== id);
-    lastOrderCount = db.orders.length;
-    save();
-    notify("تم الإلغاء", `تم إلغاء الطلب ${id}`);
-  };
-
-  window.deleteSingleStore = function (id) {
-    const st = db.stores.find(s => s.id === id);
-    if (!confirm(`إلغاء وحذف النشاط «${st ? st.name : id}» فقط؟`)) return;
-    db.stores = db.stores.filter(s => s.id !== id);
-    db.products = db.products.filter(p => p.storeId !== id);
-    if (filterStore === id) filterStore = "all";
-    save();
-    notify("تم الإلغاء", "تم إلغاء المحل/النشاط المحدد فقط.");
-  };
-
-  window.deleteSingleDriver = function (id) {
-    const drv = db.drivers.find(d => d.id === id);
-    if (!confirm(`إلغاء الكابتن «${drv ? drv.name : id}» فقط؟`)) return;
-    db.drivers = db.drivers.filter(d => d.id !== id);
-    db.orders.forEach(o => { if (o.driverId === id) { o.driverId = null; if (o.status === "في الطريق") o.status = "جاهز للاستلام"; } });
-    save();
-    notify("تم الإلغاء", "تم إلغاء الكابتن المحدد فقط.");
-  };
-
-  window.deleteSingleCustomer = function (id) {
-    const c = db.customers.find(x => x.id === id);
-    if (!confirm(`إلغاء حساب الزبون «${c ? c.name : id}» فقط؟`)) return;
-    db.customers = db.customers.filter(x => x.id !== id);
-    if (currentUser && currentUser.id === id) saveUserSession(null);
-    save();
-    notify("تم الإلغاء", "تم إلغاء حساب الزبون المحدد فقط.");
-  };
-
-  window.go = function (v) {
-    ["customer", "register", "merchant", "driver", "admin"].forEach(id => {
-      document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
-    });
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
-    render();
-  };
-
-  window.setFilterCat = function (cat) { filterCat = cat; filterStore = "all"; render(); };
-  window.setFilterStore = function (id) { filterStore = id; render(); };
 
   window.decideReg = function (id, decision) {
     const r = db.registrations.find(x => x.id === id);
     if (!r) return;
     r.status = decision;
     if (decision === "approved") {
-      if (r.role === "merchant") {
-        const storeName = r.extra || `نشاط ${r.name}`;
-        if (!db.stores.some(s => s.regId === r.id)) {
-          db.stores.push({ id: "s" + Date.now(), name: storeName, cat: r.cat || "أخرى", regId: r.id });
-        }
-      } else if (r.role === "driver") {
-        if (!db.drivers.some(d => d.regId === r.id)) {
-          db.drivers.push({ id: "d" + Date.now(), name: r.name, phone: r.phone || "", regId: r.id });
-        }
+      if (r.role === "merchant" && !db.stores.some(s => s.regId === r.id)) {
+        db.stores.push({ id: "s" + Date.now(), name: r.extra || `نشاط ${r.name}`, cat: r.cat || "أخرى", open: "08:00", close: "23:00", discount: 0, active: true, lat: 32.1148, lng: 20.0686, ratings: [], regId: r.id });
+      } else if (r.role === "driver" && !db.drivers.some(d => d.regId === r.id)) {
+        db.drivers.push({ id: "d" + Date.now(), name: r.name, phone: r.phone || "", active: true, gps: { lat: 32.1148, lng: 20.0686 }, regId: r.id });
       }
     }
     save();
-    notify("تحديث الطلب", decision === "approved" ? "تمت الموافقة." : "تم رفض الطلب.");
+  };
+
+  window.toggleStoreActive = function (id) { const s = db.stores.find(x => x.id === id); if (s) { s.active = s.active === false ? true : false; save(); } };
+  window.toggleDriverActive = function (id) { const d = db.drivers.find(x => x.id === id); if (d) { d.active = d.active === false ? true : false; save(); } };
+  window.deleteSingleStore = function (id) { if (!confirm("حذف المحل فقط؟")) return; db.stores = db.stores.filter(s => s.id !== id); db.products = db.products.filter(p => p.storeId !== id); save(); };
+  window.deleteSingleDriver = function (id) { if (!confirm("حذف الكابتن فقط؟")) return; db.drivers = db.drivers.filter(d => d.id !== id); save(); };
+  window.deleteSingleCustomer = function (id) { if (!confirm("حذف الحساب فقط؟")) return; db.customers = db.customers.filter(c => c.id !== id); if (currentUser?.id === id) saveUserSession(null); save(); };
+  window.deleteSingleOrder = function (id) { if (!confirm(`حذف الطلب ${id}؟`)) return; db.orders = db.orders.filter(o => o.id !== id); save(); };
+
+  window.updateStoreHours = function () {
+    const sid = document.getElementById("merchantStore").value;
+    const st = db.stores.find(s => s.id === sid);
+    if (!st) return;
+    st.open = document.getElementById("mOpenTime").value || st.open;
+    st.close = document.getElementById("mCloseTime").value || st.close;
+    save();
+  };
+  window.updateStoreDiscount = function () {
+    const sid = document.getElementById("merchantStore").value;
+    const st = db.stores.find(s => s.id === sid);
+    if (!st) return;
+    st.discount = Math.min(80, Math.max(0, Number(document.getElementById("mDiscount").value || 0)));
+    save();
+  };
+
+  window.updateDriverPhone = function (e) {
+    e.preventDefault();
+    const did = document.getElementById("driverSelect").value;
+    const phone = document.getElementById("driverNewPhone").value.trim();
+    const drv = db.drivers.find(d => d.id === did);
+    if (!drv || !phone) return;
+    drv.phone = phone;
+    e.target.reset();
+    save();
+    notify("تم التحديث", "تم حفظ رقم هاتف الكابتن.");
+  };
+
+  window.updateDriverLiveGPS = function () {
+    const did = document.getElementById("driverSelect").value;
+    const drv = db.drivers.find(d => d.id === did);
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(p => {
+      gps = { lat: p.coords.latitude, lng: p.coords.longitude };
+      if (drv) drv.gps = { ...gps };
+      save();
+      notify("موقع الكابتن", "تم تحديث موقعك المباشر على الخريطة.");
+    });
   };
 
   window.getGPS = function () {
@@ -681,19 +726,13 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
     if (!navigator.geolocation) { el.textContent = "المتصفح لا يدعم GPS"; return; }
     el.textContent = "جاري تحديد الموقع...";
     navigator.geolocation.getCurrentPosition(
-      p => { gps = { lat: p.coords.latitude, lng: p.coords.longitude }; el.textContent = "الموقع: " + gps.lat.toFixed(4) + ", " + gps.lng.toFixed(4); renderDriver(); },
+      p => { gps = { lat: p.coords.latitude, lng: p.coords.longitude }; el.textContent = `الموقع: ${gps.lat.toFixed(4)}, ${gps.lng.toFixed(4)}`; renderCustomer(); renderDriver(); },
       () => { el.textContent = "تعذر GPS - تم الإبقاء على موقع الأبياري"; }
     );
   };
 
-  function distKm(a, b, c, d) {
-    const R = 6371, x = (c-a)*Math.PI/180, y = (d-b)*Math.PI/180;
-    const h = Math.sin(x/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
-    return (R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h))).toFixed(1);
-  }
-
   window.readFile = function (inp) {
-    const f = inp.files && inp.files[0];
+    const f = inp.files?.[0];
     if (!f) return;
     const r = new FileReader();
     r.onload = () => { fileImg = r.result; const im = document.getElementById("pPreview"); im.src = fileImg; im.classList.remove("hidden"); };
@@ -702,26 +741,41 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
   window.addToCart = function (id) {
     const p = db.products.find(x => x.id === id);
-    if (!p) return;
+    const st = db.stores.find(s => s.id === p?.storeId);
+    if (!p || !st) return;
+    if (!isStoreOpen(st)) { alert("هذا المحل متوقف أو مغلق حالياً"); return; }
+    if (cart.length && cart[0].storeId !== p.storeId) {
+      if (!confirm("السلة تحتوي على منتجات من محل آخر، هل تريد تفريغها والطلب من هذا المحل؟")) return;
+      cart = [];
+    }
     const ex = cart.find(x => x.id === id);
-    if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+    if (ex) ex.qty++; else cart.push({ id: p.id, storeId: p.storeId, name: p.name, qty: 1, unitPrice: getProductPrice(p) });
     updateCart();
     notify("السلة", `تمت إضافة ${p.name}`);
   };
 
   function updateCart() { document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0); }
 
+  window.applyPromoCheck = function () {
+    const code = document.getElementById("cPromo").value.trim().toUpperCase();
+    appliedPromo = code && code === db.promoCode && db.promoPercent > 0;
+    openCart();
+    notify("كود الخصم", appliedPromo ? `تم تطبيق خصم ${db.promoPercent}%` : "كود غير صحيح");
+  };
+
   window.openCart = function () {
-    const fee = getFee();
-    document.getElementById("cartFeeText").textContent = fee;
     if (currentUser) {
       document.getElementById("cName").value = currentUser.name;
       document.getElementById("cPhone").value = currentUser.phone;
     }
     const list = document.getElementById("cartList");
-    list.innerHTML = cart.length ? cart.map((i, idx) => `<div class="order-item row"><div><b>${i.name}</b><br><small>${i.price} د.ل × ${i.qty}</small></div><button class="btn btn-red btn-sm" type="button" onclick="delCart(${idx})">حذف</button></div>`).join("") : "<p>السلة فارغة</p>";
-    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    document.getElementById("cartTotal").textContent = (cart.length ? sub + fee : 0) + " د.ل";
+    list.innerHTML = cart.length ? cart.map((i, idx) => `<div class="order-item row"><div><b>${i.name}</b><br><small>${i.unitPrice} د.ل × ${i.qty}</small></div><button class="btn btn-red btn-sm" type="button" onclick="delCart(${idx})">حذف</button></div>`).join("") : "<p>السلة فارغة</p>";
+    const sub = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+    const promoDisc = appliedPromo ? Number((sub * (db.promoPercent / 100)).toFixed(2)) : 0;
+    const calc = cart.length ? calcDeliveryFeeForStore(cart[0].storeId) : { km: 0, fee: 0 };
+    const total = cart.length ? Math.max(0, sub - promoDisc + calc.fee) : 0;
+    document.getElementById("cartPricingSummary").textContent = `المسافة: ${calc.km} كم • التوصيل: ${calc.fee} د.ل • خصم الكود: ${promoDisc} د.ل`;
+    document.getElementById("cartTotal").textContent = total + " د.ل";
     document.getElementById("cartModal").classList.add("open");
   };
   window.closeCart = function () { document.getElementById("cartModal").classList.remove("open"); };
@@ -729,238 +783,214 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 
   window.sendOrder = function () {
     if (!cart.length) { alert("أضف منتجات للسلة أولاً"); return; }
-    const fee = getFee();
-    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const sub = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+    const promoDisc = appliedPromo ? Number((sub * (db.promoPercent / 100)).toFixed(2)) : 0;
+    const calc = calcDeliveryFeeForStore(cart[0].storeId);
+    const commPct = Number(db.platformCommissionPct || 20) / 100;
+    const platformComm = Number((calc.fee * commPct).toFixed(2));
+    const driverNet = Number((calc.fee - platformComm).toFixed(2));
+    const total = Math.max(0, sub - promoDisc + calc.fee);
     const ordId = "ORD-" + String(Date.now()).slice(-5);
+    const name = document.getElementById("cName").value.trim() || "زبون";
+
     db.orders.unshift({
       id: ordId,
       storeId: cart[0].storeId,
-      customerId: currentUser ? currentUser.id : null,
-      name: document.getElementById("cName").value.trim() || "زبون",
+      customerId: currentUser?.id || null,
+      name,
       phone: document.getElementById("cPhone").value.trim() || "غير محدد",
       addr: document.getElementById("cAddr").value.trim() || "حسب GPS",
       gps: { ...gps },
-      payment: "كاش",
-      deliveryFee: fee,
+      distanceKm: calc.km,
+      deliveryFee: calc.fee,
+      platformComm,
+      driverNet,
+      promoDiscount: promoDisc,
       items: cart.map(x => ({ name: x.name, qty: x.qty })),
-      subtotal: sub,
-      total: sub + fee,
+      total,
       status: "جديد",
       driverId: null
     });
-    lastOrderCount = db.orders.length;
-    cart = [];
-    updateCart();
+    cart = []; appliedPromo = false; updateCart(); save(); closeCart();
+    notify("طلب جديد", `رقم ${ordId} • ${name} (${total} د.ل)`);
+  };
+
+  window.cancelOrderByCustomer = function (id) {
+    const o = db.orders.find(x => x.id === id);
+    if (!o) return;
+    if (["في الطريق", "تم التوصيل"].includes(o.status)) { alert("لا يمكن إلغاء الطلب بعد خروجه للتوصيل"); return; }
+    o.status = "ملغي";
     save();
-    closeCart();
-    notify("تم إرسال الطلب", `رقم الطلب ${ordId} • الدفع كاش`);
+    notify("تم الإلغاء", `تم إلغاء الطلب ${id}`);
   };
 
   window.addProduct = function (e) {
     e.preventDefault();
-    const storeId = document.getElementById("merchantStore").value;
-    const st = db.stores.find(s => s.id === storeId);
-    if (!storeId) return;
+    const sid = document.getElementById("merchantStore").value;
+    const st = db.stores.find(s => s.id === sid);
     const url = document.getElementById("pImgUrl").value.trim();
-    const imgSrc = (fileImg && fileImg.length < 350000) ? fileImg : (url || FALLBACK_IMG);
     db.products.push({
-      id: "p" + Date.now(),
-      storeId,
+      id: "p" + Date.now(), storeId: sid,
       name: document.getElementById("pName").value.trim(),
       price: Number(document.getElementById("pPrice").value),
-      cat: document.getElementById("pCat").value.trim() || (st ? st.cat : "أخرى"),
-      img: imgSrc
+      cat: document.getElementById("pCat").value.trim() || st?.cat || "أخرى",
+      img: (fileImg && fileImg.length < 350000) ? fileImg : (url || FALLBACK_IMG)
     });
-    fileImg = "";
-    document.getElementById("pPreview").classList.add("hidden");
-    e.target.reset();
-    save();
+    fileImg = ""; document.getElementById("pPreview").classList.add("hidden"); e.target.reset(); save();
   };
 
   window.delProduct = function (id) { db.products = db.products.filter(p => p.id !== id); save(); };
-  window.setStatus = function (id, st) {
-    const o = db.orders.find(x => x.id === id);
-    if (o) { o.status = st; save(); notify("حالة الطلب", `${id}: ${st}`); }
-  };
+  window.setStatus = function (id, st) { const o = db.orders.find(x => x.id === id); if (o) { o.status = st; save(); notify("حالة الطلب", `${id}: ${st}`); } };
   window.takeOrder = function (id) {
+    const did = document.getElementById("driverSelect").value;
+    const drv = db.drivers.find(d => d.id === did);
+    if (!drv || drv.active === false) { alert("هذا الكابتن متوقف حالياً"); return; }
     const o = db.orders.find(x => x.id === id);
-    if (!o || o.driverId) return;
-    o.driverId = document.getElementById("driverSelect").value;
-    o.status = "في الطريق";
+    if (!o || o.driverId || o.status === "ملغي") return;
+    o.driverId = did; o.status = "في الطريق";
+    if (drv.gps) o.driverGps = { ...drv.gps };
     save();
-    notify("تم قبول الطلب", `الطلب ${id} أصبح معك الآن.`);
+    notify("تم قبول الطلب", `الطلب ${id} أصبح معك.`);
+  };
+
+  window.updatePricingConfig = function (e) {
+    e.preventDefault();
+    db.deliveryFee = Math.max(0, Number(document.getElementById("baseFeeInput").value));
+    db.perKmFee = Math.max(0, Number(document.getElementById("perKmInput").value));
+    db.platformCommissionPct = Math.min(100, Math.max(0, Number(document.getElementById("commissionInput").value)));
+    db.promoCode = (document.getElementById("promoCodeInput").value || "ABYARI10").trim().toUpperCase();
+    db.promoPercent = Math.min(80, Math.max(0, Number(document.getElementById("promoPercentInput").value || 0)));
+    save();
+    notify("تم الحفظ", "تم تحديث التسعير والعمولات والعروض.");
   };
 
   window.unlockAdmin = function (e) {
-    if (e) e.preventDefault();
-    const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-    const pass = document.getElementById("pinInput").value.trim();
-    if (email === ADMIN_EMAIL && pass === ADMIN_PASS_PLAIN) {
-      adminOk = true;
-      document.getElementById("pinInput").value = "";
-      document.getElementById("adminLock").classList.add("hidden");
-      document.getElementById("adminBody").classList.remove("hidden");
-      renderAdmin();
-    } else {
-      alert("بيانات الدخول غير صحيحة");
-    }
+    e.preventDefault();
+    if (document.getElementById("adminEmailInput").value.trim().toLowerCase() === ADMIN_EMAIL && document.getElementById("pinInput").value.trim() === ADMIN_PASS_PLAIN) {
+      adminOk = true; document.getElementById("pinInput").value = "";
+      document.getElementById("adminLock").classList.add("hidden"); document.getElementById("adminBody").classList.remove("hidden");
+      enableNotifications(); renderAdmin();
+    } else alert("بيانات الدخول غير صحيحة");
   };
-
-  window.lockAdmin = function () {
-    adminOk = false;
-    document.getElementById("adminBody").classList.add("hidden");
-    document.getElementById("adminLock").classList.remove("hidden");
-  };
-
-  window.resetAll = function () { if (confirm("إعادة ضبط جميع البيانات؟")) { db = JSON.parse(JSON.stringify(SEED)); save(); } };
+  window.lockAdmin = function () { adminOk = false; document.getElementById("adminBody").classList.add("hidden"); document.getElementById("adminLock").classList.remove("hidden"); };
+  window.resetAll = function () { if (confirm("إعادة ضبط الجميع؟")) { db = JSON.parse(JSON.stringify(SEED)); save(); } };
 
   function renderCustomer() {
-    document.getElementById("welcomeText").textContent = currentUser
-      ? `أهلاً بك يا ${currentUser.name} • اطلب اللي تبيه وإحنا نوصلوه لين عندك 🛵`
-      : "اطلب اللي تبيه وإحنا نوصلوه لين عندك 🛵 • مطاعم • كافيهات • صيدليات • تجميل • تنظيف • ملابس • منزلية";
-    document.getElementById("heroAuthBtn").textContent = currentUser ? `حسابي (${currentUser.name})` : "حسابي / تسجيل الدخول";
+    document.getElementById("welcomeText").textContent = currentUser ? `أهلاً بك يا ${currentUser.name} • اطلب اللي تبيه وإحنا نوصلوه لين عندك 🛵` : "اطلب اللي تبيه وإحنا نوصلوه لين عندك 🛵";
+    document.getElementById("heroAuthBtn").textContent = currentUser ? `حسابي (${currentUser.name})` : "دخول برقم الهاتف";
+    document.getElementById("promoBanner").innerHTML = `<span>🎁 عرض اليوم: استخدم الكود <strong>${db.promoCode}</strong> لخصم <strong>${db.promoPercent}%</strong> على الطلب</span><span class="badge">توصيل حسب المسافة</span>`;
 
-    document.getElementById("catChips").innerHTML = CATEGORIES.map(c =>
-      `<button class="chip ${filterCat===c?'active':''}" type="button" onclick="setFilterCat('${c}')">${c}</button>`
-    ).join("");
-
+    document.getElementById("catChips").innerHTML = CATEGORIES.map(c => `<button class="chip ${filterCat===c?'active':''}" type="button" onclick="setFilterCat('${c}')">${c}</button>`).join("");
     const storesByCat = db.stores.filter(s => filterCat === "الكل" || s.cat === filterCat);
-    document.getElementById("storeChips").innerHTML =
-      `<button class="chip ${filterStore==='all'?'active':''}" type="button" onclick="setFilterStore('all')">كل الأنشطة</button>` +
-      storesByCat.map(s => `<button class="chip ${filterStore===s.id?'active':''}" type="button" onclick="setFilterStore('${s.id}')">${s.name}</button>`).join("");
+    document.getElementById("storeChips").innerHTML = `<button class="chip ${filterStore==='all'?'active':''}" type="button" onclick="setFilterStore('all')">كل المحلات</button>` + storesByCat.map(s => `<button class="chip ${filterStore===s.id?'active':''}" type="button" onclick="setFilterStore('${s.id}')">${s.name} ${isStoreOpen(s)?'🟢':'🔴'}</button>`).join("");
 
-    const allowedStoreIds = new Set(storesByCat.map(s => s.id));
+    const selectedStore = db.stores.find(s => s.id === filterStore);
+    document.getElementById("storeRatingBox").innerHTML = selectedStore
+      ? `<div class="row"><div><b>${selectedStore.name}</b> • ${isStoreOpen(selectedStore)?'<span class="badge ok">مفتوح</span>':'<span class="badge no">مغلق/متوقف</span>'} • ${getStoreRatingAvg(selectedStore)}<br><small>أوقات العمل: ${selectedStore.open} - ${selectedStore.close}${selectedStore.discount?` • خصم المحل ${selectedStore.discount}%`:''}</small></div><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="star-btn" type="button" onclick="rateStore('${selectedStore.id}',${n})">${n}★</button>`).join("")}</div></div>`
+      : `<small style="color:#64748b">اختر محلاً لعرض أوقات عمله وتقييمه بالنجوم.</small>`;
+
+    const allowedIds = new Set(storesByCat.map(s => s.id));
     const list = db.products.filter(p => {
-      if (filterStore !== "all") return p.storeId === filterStore;
-      return filterCat === "الكل" || p.cat === filterCat || allowedStoreIds.has(p.storeId);
+      const st = db.stores.find(s => s.id === p.storeId);
+      if (!st) return false;
+      if (openOnly && !isStoreOpen(st)) return false;
+      if (filterStore !== "all" && p.storeId !== filterStore) return false;
+      if (filterStore === "all" && filterCat !== "الكل" && p.cat !== filterCat && !allowedIds.has(p.storeId)) return false;
+      if (searchQuery && !p.name.toLowerCase().includes(searchQuery) && !st.name.toLowerCase().includes(searchQuery)) return false;
+      return true;
     });
 
     document.getElementById("productCards").innerHTML = list.map(p => {
       const st = db.stores.find(s => s.id === p.storeId);
-      return `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="tag">${st ? st.name : "نشاط"} • ${p.cat}</div><div class="title">${p.name}</div><div class="row"><span class="price">${p.price} د.ل</span><button class="btn btn-blue" type="button" onclick="addToCart('${p.id}')">أضف للسلة</button></div></div></div>`;
-    }).join("");
+      const finalPrice = getProductPrice(p);
+      const calc = calcDeliveryFeeForStore(p.storeId);
+      return `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="tag">${st.name} • ${isStoreOpen(st)?'مفتوح':'مغلق'}</div><div class="title">${p.name}</div><div class="meta">التقييم: ${getStoreRatingAvg(st)} • توصيل تقديري: ${calc.fee} د.ل (${calc.km} كم)</div><div class="row"><span class="price">${finalPrice} د.ل${finalPrice<p.price?`<span class="old-price">${p.price}</span>`:''}</span><button class="btn btn-blue btn-sm" type="button" onclick="addToCart('${p.id}')">أضف</button></div></div></div>`;
+    }).join("") || "<small style='color:#64748b'>لا توجد منتجات مطابقة للبحث.</small>";
 
     const myOrders = currentUser ? db.orders.filter(o => o.customerId === currentUser.id) : [];
+    const activeOrders = myOrders.filter(o => !["تم التوصيل", "ملغي"].includes(o.status));
+    document.getElementById("customerActiveOrders").innerHTML = activeOrders.length ? activeOrders.map(o => {
+      const drv = db.drivers.find(d => d.id === o.driverId);
+      const dGps = drv?.gps || o.driverGps || o.gps;
+      const mapUrl = dGps ? `https://www.google.com/maps?q=${dGps.lat},${dGps.lng}` : "#";
+      const pct = ((Math.max(0, STAGES.indexOf(o.status)) + 1) / STAGES.length) * 100;
+      return `<div class="order-item"><div class="row"><b>${o.id} • ${o.status}</b><span class="badge">${drv ? drv.name : "بانتظار كابتن"}</span></div><div class="bar"><div style="width:${pct}%"></div></div><div class="row" style="margin-top:8px"><a class="chip" href="${mapUrl}" target="_blank" rel="noopener noreferrer">تتبع الكابتن على الخريطة</a><button class="btn btn-red btn-sm" type="button" onclick="cancelOrderByCustomer('${o.id}')">إلغاء الطلب</button></div></div>`;
+    }).join("") : "<small style='color:#64748b'>لا توجد طلبات نشطة حالياً.</small>";
+
     document.getElementById("customerOrders").innerHTML = !currentUser
-      ? "<small style='color:#64748b'>سجّل دخولك من تبويب «حسابي» لمتابعة طلباتك الخاصة بك فقط.</small>"
-      : myOrders.length
-        ? myOrders.map(o => {
-            const pct = ((Math.max(0, STAGES.indexOf(o.status)) + 1) / STAGES.length) * 100;
-            return `<div class="order-item"><div class="row"><b>${o.id} • كاش (${o.total} د.ل)</b><span class="badge">${o.status}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>`;
-          }).join("")
-        : "<small style='color:#64748b'>لا توجد طلبات مسجلة بحسابك بعد</small>";
+      ? "<small style='color:#64748b'>سجّل دخولك برقم الهاتف من تبويب «حسابي» لعرض سجل طلباتك.</small>"
+      : myOrders.length ? myOrders.map(o => `<div class="order-item row"><div><b>${o.id} • ${o.total} د.ل</b><br><small>${o.items.map(i=>i.name+" ×"+i.qty).join("، ")}</small></div><span class="badge">${o.status}</span></div>`).join("") : "<small style='color:#64748b'>لا توجد طلبات سابقة.</small>";
   }
 
   function renderRegister() {
     document.getElementById("customerProfileBox").classList.toggle("hidden", !currentUser);
     document.getElementById("customerAuthForms").classList.toggle("hidden", !!currentUser);
-    if (currentUser) {
-      document.getElementById("profName").textContent = currentUser.name;
-      document.getElementById("profPhone").textContent = currentUser.phone;
-    }
-
+    if (currentUser) { document.getElementById("profName").textContent = currentUser.name; document.getElementById("profPhone").textContent = currentUser.phone; }
     const pending = db.registrations.filter(r => r.status === "pending").length;
     const approved = db.registrations.filter(r => r.status === "approved").length;
-    document.getElementById("regStatusList").innerHTML =
-      `<div class="order-item"><small style="color:#475569">الأسماء والأرقام مخفية عن العامة لحماية الخصوصية. قيد المراجعة: <b>${pending}</b> • المعتمدة: <b>${approved}</b></small></div>`;
+    document.getElementById("regStatusList").innerHTML = `<div class="order-item"><small>البيانات محمية. قيد المراجعة: <b>${pending}</b> • المعتمدة: <b>${approved}</b></small></div>`;
   }
 
   function renderMerchant() {
     const sel = document.getElementById("merchantStore");
-    if (!db.stores.length) { sel.innerHTML = ""; document.getElementById("merchantOrders").innerHTML = "<small>لا توجد أنشطة معتمدة</small>"; document.getElementById("merchantProducts").innerHTML = ""; return; }
+    if (!db.stores.length) return;
     const cur = db.stores.some(s => s.id === sel.value) ? sel.value : db.stores[0].id;
-    sel.innerHTML = db.stores.map(s => `<option value="${s.id}" ${s.id===cur?'selected':''}>${s.name} (${s.cat || "تجاري"})</option>`).join("");
-    const sid = sel.value;
-
-    const orders = db.orders.filter(o => o.storeId === sid);
-    document.getElementById("merchantOrders").innerHTML = orders.length ? orders.map(o => `<div class="order-item row"><div><b>${o.id} • ${o.status}</b><br><small>${o.items.map(i=>i.name+" ×"+i.qty).join("، ")}</small></div><div class="row"><button class="btn chip" type="button" onclick="setStatus('${o.id}','قيد التجهيز')">تجهيز</button><button class="btn btn-blue" type="button" onclick="setStatus('${o.id}','جاهز للاستلام')">جاهز</button></div></div>`).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
-    document.getElementById("merchantProducts").innerHTML = db.products.filter(p => p.storeId === sid).map(p => `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="title">${p.name}</div><div class="row"><span class="price">${p.price} د.ل</span><button class="btn btn-red" type="button" onclick="delProduct('${p.id}')">حذف</button></div></div></div>`).join("");
+    sel.innerHTML = db.stores.map(s => `<option value="${s.id}" ${s.id===cur?'selected':''}>${s.name} ${s.active===false?'(موقوف)':''}</option>`).join("");
+    const st = db.stores.find(s => s.id === sel.value);
+    if (st) { document.getElementById("mOpenTime").value = st.open || "08:00"; document.getElementById("mCloseTime").value = st.close || "23:59"; document.getElementById("mDiscount").value = st.discount || 0; }
+    const orders = db.orders.filter(o => o.storeId === sel.value);
+    document.getElementById("merchantOrders").innerHTML = orders.length ? orders.map(o => `<div class="order-item row"><div><b>${o.id} • ${o.status}</b><br><small>${o.items.map(i=>i.name+" ×"+i.qty).join("، ")}</small></div><div class="row"><button class="btn chip" type="button" onclick="setStatus('${o.id}','قيد التجهيز')">تجهيز</button><button class="btn btn-blue btn-sm" type="button" onclick="setStatus('${o.id}','جاهز للاستلام')">جاهز</button></div></div>`).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
+    document.getElementById("merchantProducts").innerHTML = db.products.filter(p => p.storeId === sel.value).map(p => `<div class="card"><img src="${p.img}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><div class="card-body"><div class="title">${p.name}</div><div class="row"><span class="price">${p.price} د.ل</span><button class="btn btn-red btn-sm" type="button" onclick="delProduct('${p.id}')">حذف</button></div></div></div>`).join("");
   }
 
   function renderDriver() {
     const sel = document.getElementById("driverSelect");
-    if (!db.drivers.length) { sel.innerHTML = ""; document.getElementById("driverOrders").innerHTML = "<small>لا يوجد كباتن معتمدون</small>"; return; }
+    if (!db.drivers.length) return;
     const cur = db.drivers.some(d => d.id === sel.value) ? sel.value : db.drivers[0].id;
-    sel.innerHTML = db.drivers.map(d => `<option value="${d.id}" ${d.id===cur?'selected':''}>${d.name}${d.phone ? " (" + d.phone + ")" : ""}</option>`).join("");
+    sel.innerHTML = db.drivers.map(d => `<option value="${d.id}" ${d.id===cur?'selected':''}>${d.name} ${d.active===false?'(موقوف)':''}</option>`).join("");
     const did = sel.value;
     const done = db.orders.filter(o => o.driverId === did && o.status === "تم التوصيل");
-    const earn = done.reduce((sum, o) => sum + (Number.isFinite(Number(o.deliveryFee)) ? Number(o.deliveryFee) : getFee()), 0);
+    const netEarn = done.reduce((s, o) => s + Number(o.driverNet ?? o.deliveryFee ?? 0), 0);
+    const commEarn = done.reduce((s, o) => s + Number(o.platformComm ?? 0), 0);
     document.getElementById("dCount").textContent = done.length;
-    document.getElementById("dEarn").textContent = earn + " د.ل";
+    document.getElementById("dEarn").textContent = netEarn.toFixed(1) + " د.ل";
+    document.getElementById("dComm").textContent = commEarn.toFixed(1) + " د.ل";
 
-    document.getElementById("driverOrders").innerHTML = db.orders.length ? db.orders.map(o => {
-      const km = o.gps ? distKm(gps.lat, gps.lng, o.gps.lat, o.gps.lng) : "—";
-      const map = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : "#";
+    document.getElementById("driverOrders").innerHTML = db.orders.filter(o => o.status !== "ملغي").map(o => {
       const isMine = o.driverId === did;
-      const isDelivered = o.status === "تم التوصيل";
-      const canSee = isMine && !isDelivered;
-
-      const title = canSee ? `${o.id} • ${o.name}` : `${o.id} • زبون مخفي`;
-      const details = canSee
-        ? `<br><strong>هاتف الزبون:</strong> <a href="tel:${o.phone}">${o.phone}</a> • <strong>العنوان:</strong> ${o.addr}`
-        : isDelivered
-          ? `<br><small style="color:#64748b">تم إخفاء بيانات الزبون بعد إتمام التوصيل</small>`
-          : `<br><small style="color:#64748b">اسم ورقم وموقع الزبون مخفيون حتى قبول الطلب</small>`;
-
-      const mapLink = canSee ? `<a class="chip" href="${map}" target="_blank" rel="noopener noreferrer">خرائط جوجل</a>` : "";
-      const takeBtn = !o.driverId ? `<button class="btn btn-blue" type="button" onclick="takeOrder('${o.id}')">قبول الطلب</button>` : "";
-      const deliverBtn = isMine && !isDelivered ? `<button class="btn btn-green" type="button" onclick="setStatus('${o.id}','تم التوصيل')">تم التوصيل</button>` : "";
-
-      return `<div class="order-item"><div class="row"><b>${title}</b><span class="badge">${o.status}</span></div><small>كاش • ${o.total} د.ل • المسافة: ${km} كم${details}</small><div class="row" style="margin-top:8px">${mapLink}${takeBtn}${deliverBtn}</div></div>`;
-    }).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
+      const canSee = isMine && o.status !== "تم التوصيل";
+      const map = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : "#";
+      return `<div class="order-item"><div class="row"><b>${o.id} • ${canSee ? o.name : "زبون مخفي"}</b><span class="badge">${o.status}</span></div><small>${canSee ? `هاتف: <a href="tel:${o.phone}">${o.phone}</a> • العنوان: ${o.addr}` : "رقم واسم وموقع الزبون يظهران بعد قبول الطلب فقط"} • توصيل: ${o.deliveryFee} د.ل</small><div class="row" style="margin-top:8px">${canSee ? `<a class="chip" href="${map}" target="_blank" rel="noopener noreferrer">خرائط جوجل</a>` : ""}${!o.driverId ? `<button class="btn btn-blue btn-sm" type="button" onclick="takeOrder('${o.id}')">قبول الطلب</button>` : ""}${canSee ? `<button class="btn btn-green btn-sm" type="button" onclick="setStatus('${o.id}','تم التوصيل')">تم التوصيل</button>` : ""}</div></div>`;
+    }).join("") || "<small style='color:#64748b'>لا توجد طلبات</small>";
   }
 
   function renderAdmin() {
     if (!adminOk) return;
-    const fee = getFee();
-    const deliveryTotal = db.orders.reduce((sum, o) => sum + (Number.isFinite(Number(o.deliveryFee)) ? Number(o.deliveryFee) : 0), 0);
-    const salesProfit = db.orders.reduce((sum, o) => sum + (Number.isFinite(Number(o.total)) ? Number(o.total) : 0), 0);
-    const itemsTotal = Math.max(0, salesProfit - deliveryTotal);
-
-    document.getElementById("aSalesProfit").textContent = salesProfit + " د.ل";
-    document.getElementById("aFee").textContent = fee + " د.ل";
-    document.getElementById("aItemsTotal").textContent = itemsTotal + " د.ل";
-    document.getElementById("aDeliveryTotal").textContent = deliveryTotal + " د.ل";
-    document.getElementById("deliveryFeeInput").value = fee;
+    const totalOrdersSum = db.orders.filter(o => o.status !== "ملغي").reduce((s, o) => s + Number(o.total || 0), 0);
+    const deliverySum = db.orders.filter(o => o.status !== "ملغي").reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
+    const commSum = db.orders.filter(o => o.status !== "ملغي").reduce((s, o) => s + Number(o.platformComm || 0), 0);
+    document.getElementById("aSalesProfit").textContent = totalOrdersSum.toFixed(1) + " د.ل";
+    document.getElementById("aPlatformComm").textContent = commSum.toFixed(1) + " د.ل";
+    document.getElementById("aDeliveryTotal").textContent = deliverySum.toFixed(1) + " د.ل";
+    document.getElementById("aItemsTotal").textContent = Math.max(0, totalOrdersSum - deliverySum).toFixed(1) + " د.ل";
     document.getElementById("aCustomers").textContent = db.customers.length;
     document.getElementById("aOrders").textContent = db.orders.length;
-    document.getElementById("aMembers").textContent = db.stores.length;
+    document.getElementById("aMembers").textContent = db.stores.filter(s => s.active !== false).length;
 
-    document.getElementById("adminStoresList").innerHTML = db.stores.length ? db.stores.map(s =>
-      `<div class="order-item row"><div><b>${s.name}</b><br><small>المجال: ${s.cat || "تجاري"}</small></div><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleStore('${s.id}')">إلغاء المحل</button></div>`
-    ).join("") : "<small style='color:#64748b'>لا توجد محلات</small>";
+    document.getElementById("baseFeeInput").value = db.deliveryFee;
+    document.getElementById("perKmInput").value = db.perKmFee;
+    document.getElementById("commissionInput").value = db.platformCommissionPct;
+    document.getElementById("promoCodeInput").value = db.promoCode;
+    document.getElementById("promoPercentInput").value = db.promoPercent;
 
-    document.getElementById("adminDriversList").innerHTML = db.drivers.length ? db.drivers.map(d =>
-      `<div class="order-item row"><div><b>${d.name}</b><br><small>هاتف: ${d.phone || "غير مسجل"}</small></div><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleDriver('${d.id}')">إلغاء الكابتن</button></div>`
-    ).join("") : "<small style='color:#64748b'>لا يوجد كباتن</small>";
-
-    document.getElementById("adminRegList").innerHTML = db.registrations.length ? db.registrations.map(r => {
-      const st = r.status === "approved" ? '<span class="badge ok">مقبول</span>' : r.status === "rejected" ? '<span class="badge no">مرفوض</span>' : '<span class="badge wait">معلق</span>';
-      const catText = r.role === "merchant" && r.cat ? ` • ${r.cat}` : "";
-      return `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role] || r.role}${catText} ${st}<br><small>رقم: ${r.phone}${r.extra ? " • " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green btn-sm" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red btn-sm" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`;
-    }).join("") : "<small style='color:#64748b'>لا توجد طلبات تسجيل</small>";
-
-    document.getElementById("adminCustomers").innerHTML = db.customers.length ? db.customers.map(c =>
-      `<div class="order-item row"><div><b>${c.name}</b><br><small>هاتف: ${c.phone}</small></div><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleCustomer('${c.id}')">إلغاء الحساب</button></div>`
-    ).join("") : "<small style='color:#64748b'>لا يوجد زبائن مسجلون بعد</small>";
-
-    document.getElementById("adminOrders").innerHTML = db.orders.length ? db.orders.map(o => {
-      const drv = db.drivers.find(d => d.id === o.driverId);
-      const map = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : "#";
-      return `<div class="order-item row"><div><b>${o.id} • ${o.name} (${o.total} د.ل)</b><br><small>هاتف: ${o.phone} • العنوان: ${o.addr} • الكابتن: ${drv ? drv.name : "لم يُعيّن"} • <a href="${map}" target="_blank" rel="noopener noreferrer">الموقع</a></small></div><div class="row"><select style="max-width:140px" onchange="setStatus('${o.id}',this.value)">${STAGES.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleOrder('${o.id}')">إلغاء الطلب</button></div></div>`;
-    }).join("") : "<small style='color:#64748b'>لا توجد طلبات</small>";
+    document.getElementById("adminStoresList").innerHTML = db.stores.map(s => `<div class="order-item row"><div><b>${s.name}</b> ${s.active===false?'<span class="badge no">موقوف</span>':'<span class="badge ok">نشط</span>'}<br><small>${s.cat} • ${s.open}-${s.close}</small></div><div class="row"><button class="btn btn-amber btn-sm" type="button" onclick="toggleStoreActive('${s.id}')">${s.active===false?'تشغيل':'إيقاف'}</button><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleStore('${s.id}')">حذف</button></div></div>`).join("");
+    document.getElementById("adminDriversList").innerHTML = db.drivers.map(d => `<div class="order-item row"><div><b>${d.name}</b> ${d.active===false?'<span class="badge no">موقوف</span>':'<span class="badge ok">نشط</span>'}<br><small>هاتف: ${d.phone || "غير مسجل"}</small></div><div class="row"><button class="btn btn-amber btn-sm" type="button" onclick="toggleDriverActive('${d.id}')">${d.active===false?'تشغيل':'إيقاف'}</button><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleDriver('${d.id}')">حذف</button></div></div>`).join("");
+    document.getElementById("adminRegList").innerHTML = db.registrations.map(r => `<div class="order-item row"><div><b>${r.name}</b> • ${ROLE_LABEL[r.role]} <span class="badge">${r.status}</span><br><small>${r.phone} ${r.extra ? "• " + r.extra : ""}</small></div><div class="row">${r.status==="pending"?`<button class="btn btn-green btn-sm" type="button" onclick="decideReg('${r.id}','approved')">موافقة</button><button class="btn btn-red btn-sm" type="button" onclick="decideReg('${r.id}','rejected')">رفض</button>`:""}</div></div>`).join("") || "<small>لا توجد طلبات</small>";
+    document.getElementById("adminCustomers").innerHTML = db.customers.map(c => `<div class="order-item row"><div><b>${c.name}</b><br><small>هاتف: ${c.phone}</small></div><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleCustomer('${c.id}')">حذف</button></div>`).join("") || "<small>لا يوجد زبائن</small>";
+    document.getElementById("adminOrders").innerHTML = db.orders.map(o => `<div class="order-item row"><div><b>${o.id} • ${o.name} (${o.total} د.ل)</b><br><small>هاتف: ${o.phone} • عمولة: ${o.platformComm || 0} • كابتن: ${o.driverNet || 0}</small></div><div class="row"><select style="max-width:130px" onchange="setStatus('${o.id}',this.value)">${STAGES.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select><button class="btn btn-red btn-sm" type="button" onclick="deleteSingleOrder('${o.id}')">حذف</button></div></div>`).join("") || "<small>لا توجد طلبات</small>";
   }
 
-  window.render = function () {
-    const hdrFee = document.getElementById("hdrFee");
-    if (hdrFee) hdrFee.textContent = getFee();
-    updateCart();
-    renderCustomer();
-    renderRegister();
-    renderMerchant();
-    renderDriver();
-    renderAdmin();
-  };
+  window.render = function () { updateCart(); renderCustomer(); renderRegister(); renderMerchant(); renderDriver(); renderAdmin(); };
   render();
   initCloudSync();
 })();
